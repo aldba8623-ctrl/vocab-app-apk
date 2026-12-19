@@ -9,1403 +9,423 @@
       --bg: #0f172a;
       --card: #1e293b;
       --card-2: #162033;
+      --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --primary: #38bdf8;
-      --primary-d: #0284c7;
-      --accent: #22c55e;
-      --warn: #f59e0b;
+      --primary: #0ea5e9;
+      --primary-hover: #0284c7;
       --danger: #ef4444;
-      --border: #334155;
-      --radius: 12px;
+      --ok: #22c55e;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
-      padding-bottom: 48px;
+      padding: 16px;
     }
-    .container { max-width: 880px; margin: 0 auto; padding: 14px; }
-    header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    h1 { margin: 0; font-size: 1.2rem; color: var(--primary); }
-    .sub-pill {
-      font-size: 0.8rem;
-      color: var(--muted);
-      background: var(--card-2);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .tab-btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 13px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .tab-btn.active { background: var(--primary-d); border-color: var(--primary); color: #fff; font-weight: 600; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .subtab-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-    .subtab-title { font-weight: 700; color: var(--primary); }
+    .wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
+      border-radius: 16px;
+      padding: 16px;
     }
-    .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    input[type="text"], textarea {
+    h1 { margin: 0 0 6px; font-size: 20px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+    .badge {
+      display: inline-block;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tab, button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab.active, button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    input, textarea, select {
       width: 100%;
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-      font-family: inherit;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 15px;
     }
-    .search-row input[type="text"] { flex: 1 1 220px; }
-    textarea { min-height: 68px; resize: vertical; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 4px; }
-    button {
-      background: var(--primary-d);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 0.9rem;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    button.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    button.success { background: #15803d; }
-    button.warn { background: #b45309; }
-    button.danger { background: #b91c1c; }
-    button.sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
-    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
-    #ttsStatus { margin-top: 8px; font-size: 0.84rem; color: var(--primary); min-height: 20px; }
-    .word-title { font-size: 1.25rem; font-weight: 700; color: var(--primary); direction: ltr; text-align: left; }
-    .meta { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
-    .meaning-ar {
-      font-size: 1.12rem;
-      font-weight: 700;
-      margin-top: 8px;
-      direction: rtl;
-      text-align: right;
-      color: #f8fafc;
-    }
-    .pos-note {
-      margin-top: 8px;
-      padding: 7px 10px;
-      background: var(--card-2);
-      border-right: 3px solid var(--primary);
-      border-radius: 8px;
-      font-size: 0.88rem;
-      color: #93c5fd;
-      direction: rtl;
-      text-align: right;
-    }
-    .ex-box {
-      margin-top: 8px;
-      padding: 8px 10px;
-      background: var(--card-2);
-      border-radius: 8px;
-    }
-    .ex-en {
-      direction: ltr;
-      text-align: left;
-      color: #e2e8f0;
-      font-size: 0.94rem;
-    }
-    .ex-ar {
-      direction: rtl;
-      text-align: right;
-      margin-top: 4px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-    .word-title, .meaning-ar, .pos-note, .ex-en, .ex-ar {
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-    .lens-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.88);
-      z-index: 10000;
-      padding: 14px;
-      overflow-y: auto;
-    }
-    .lens-modal.show { display: flex; align-items: center; justify-content: center; }
-    .lens-box {
-      width: 100%;
-      max-width: 540px;
-      background: var(--card);
-      border: 1px solid var(--primary);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
-    .lens-video {
-      width: 100%;
-      max-height: 300px;
-      background: #000;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-    }
-    .voice-listening {
-      background: #b91c1c !important;
-      animation: pulseVoice 1s infinite;
-    }
-    @keyframes pulseVoice {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.65; }
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .stat-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+    .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .status {
+      margin-top: 10px;
       padding: 12px;
-      text-align: center;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      white-space: pre-wrap;
     }
-    .stat-num { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
-    .stat-lbl { font-size: 0.82rem; color: var(--muted); }
-    .reminder-banner {
-      background: #172554;
-      border: 1px solid #3b82f6;
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      display: none;
+    .status.err { border-color: var(--danger); color: #fecaca; }
+    .status.ok { border-color: var(--ok); color: #dcfce7; }
+    .word-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: var(--card-2);
     }
-    .reminder-banner.show { display: block; }
-    .toast {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid var(--primary);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      z-index: 9999;
-      display: none;
-    }
-    .toast.show { display: block; }
-    .hidden-btn { display: none !important; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hidden { display: none; }
+    .small { font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>مفكرة الكلمات الإنجليزية</h1>
-        <div class="meta">الإصدار V4.3.0 • قاموس محلي + بحث أونلاين + مراجعة متباعدة + نطق</div>
-      </div>
-      <div class="sub-pill" id="dueBadge">للمراجعة اليوم: 0</div>
-    </header>
-
-    <div class="reminder-banner" id="reminderBanner">
-      <div style="font-weight:700; color:#93c5fd;">تذكير عشوائي:</div>
-      <div id="reminderContent" style="margin-top:4px;"></div>
-      <div class="btn-group">
-        <button class="sm" onclick="speakReminder()">🔊 نطق</button>
-        <button class="sm secondary" onclick="fetchRandomReminder(true)">كلمة أخرى</button>
-        <button class="sm secondary" onclick="dismissReminder()">إغلاق</button>
-      </div>
+  <div class="wrap">
+    <div class="card">
+      <h1>مفكرة الكلمات الإنجليزية</h1>
+      <p class="sub">الإصدار V4.3.1 • قاموس محلي + بحث أونلاين + مراجعة متباعدة + نطق</p>
+      <span class="badge" id="dueBadge">للمراجعة اليوم: 0</span>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="lookup" onclick="switchTab('lookup')">🔍 بحث وترجمة</button>
-      <button class="tab-btn" data-tab="words" onclick="switchTab('words')">📚 الكلمات</button>
-      <button class="tab-btn" data-tab="review" onclick="switchTab('review')">🧠 المراجعة</button>
-      <button class="tab-btn" data-tab="stats" onclick="switchTab('stats')">📊 إحصائيات</button>
-      <button class="tab-btn" data-tab="trash" onclick="switchTab('trash')">🗑️ المحذوفات</button>
+      <button class="tab active" data-tab="searchTab">بحث وترجمة</button>
+      <button class="tab" data-tab="wordsTab">الكلمات (<span id="wordsCount">0</span>)</button>
+      <button class="tab" data-tab="reviewTab">المراجعة</button>
     </div>
 
-    <section class="panel active" id="panel-lookup">
-      <div class="card">
-        <div class="search-row">
-          <input type="text" id="searchInput" placeholder="اكتب كلمة إنجليزية أو عربية..." onkeydown="if(event.key==='Enter') runSearch()" />
-          <button onclick="runSearch()">بحث</button>
-          <button class="secondary" id="voiceBtn" onclick="toggleVoiceInput()" title="أمر صوتي">🎤 صوت</button>
-          <button class="secondary" onclick="openLensModal()" title="العدسة / OCR">📷 عدسة</button>
-          <button class="secondary" onclick="speakCurrentSearch()">🔊 نطق</button>
-        </div>
-        <div id="ttsStatus"></div>
-        <div id="mediaStatus" class="meta" style="color:#86efac;"></div>
+    <!-- تبويب البحث -->
+    <section id="searchTab" class="card">
+      <div class="row">
+        <input id="searchInput" type="text" placeholder="Example" autocomplete="off" />
+        <button class="primary" id="searchBtn" style="min-width:90px;">بحث</button>
       </div>
 
-      <div id="searchResults"></div>
-
-      <div class="card">
-        <h3 style="margin:0 0 6px 0; font-size:1rem; color:var(--primary);">إضافة أو تحديث كلمة يدوياً</h3>
-        <div class="grid-2">
-          <div>
-            <label>الكلمة الإنجليزية *</label>
-            <input type="text" id="newWord" placeholder="example" />
-          </div>
-          <div>
-            <label>ترجمة الكلمة (بالعربية)</label>
-            <input type="text" id="newMeaningAr" placeholder="مثال" />
-          </div>
-          <div>
-            <label>النوع النحوي (POS)</label>
-            <input type="text" id="newPos" placeholder="noun / verb" />
-          </div>
-          <div>
-            <label>النطق الصوتي (IPA)</label>
-            <input type="text" id="newIpa" placeholder="/ɪɡˈzɑːm.pəl/" />
-          </div>
-        </div>
-        <label>مثال بالإنجليزية</label>
-        <textarea id="newExEn" placeholder="This is a good example."></textarea>
-        <label>ترجمة المثال بالعربية</label>
-        <textarea id="newExAr" placeholder="هذا مثال جيد."></textarea>
-        <div class="btn-group">
-          <button class="success" onclick="saveManualWord()">💾 حفظ</button>
-          <button class="secondary" onclick="clearManualForm()">تفريغ</button>
-        </div>
+      <div class="actions">
+        <button id="voiceBtn">🎤 صوت</button>
+        <button id="lensBtn">📷 عدسة</button>
+        <button id="speakBtn">🔊 نطق</button>
       </div>
+      <input id="lensFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+      <div id="resultBox" class="status">اكتب كلمة إنجليزية ثم اضغط بحث.</div>
     </section>
 
-    <section class="panel" id="panel-words">
-      <div class="subtab-bar">
-        <span class="subtab-title">الكلمات المحفوظة</span>
-        <button class="secondary sm" onclick="goBackToLookup()">↩️ عودة للبحث</button>
+    <!-- إضافة يدوية -->
+    <section class="card">
+      <h2 style="margin:0 0 10px;font-size:17px;">إضافة أو تحديث كلمة يدوياً</h2>
+      <div class="row"><input id="enInput" type="text" placeholder="example" /></div>
+      <div class="row"><input id="arInput" type="text" placeholder="مثال" /></div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <input id="posInput" type="text" placeholder="النوع النحوي (noun / verb)" />
+        <input id="ipaInput" type="text" placeholder="النطق الصوتي (IPA)" />
       </div>
-      <div class="card">
-        <input type="text" id="wordsFilterInput" placeholder="تصفية الكلمات..." oninput="loadWords()" />
-      </div>
+      <button class="primary" id="saveWordBtn" style="width:100%;">حفظ الكلمة</button>
+    </section>
+
+    <!-- تبويب الكلمات -->
+    <section id="wordsTab" class="card hidden">
+      <h2 style="margin:0 0 10px;font-size:17px;">الكلمات المحفوظة</h2>
       <div id="wordsList"></div>
     </section>
 
-    <section class="panel" id="panel-review">
-      <div class="subtab-bar">
-        <span class="subtab-title">المراجعة المتباعدة</span>
-        <button class="secondary sm" onclick="goBackToLookup()">↩️ عودة للبحث</button>
+    <!-- تبويب المراجعة -->
+    <section id="reviewTab" class="card hidden">
+      <h2 style="margin:0 0 10px;font-size:17px;">المراجعة المتباعدة</h2>
+      <div id="reviewCard" class="status">لا توجد كلمات مستحقة للمراجعة الآن.</div>
+      <div class="actions" style="margin-top:10px;">
+        <button id="showAnswerBtn">إظهار المعنى</button>
+        <button id="hardBtn">صعب</button>
+        <button id="goodBtn">ممتاز</button>
       </div>
-      <div id="reviewArea"></div>
-    </section>
-
-    <section class="panel" id="panel-stats">
-      <div class="subtab-bar">
-        <span class="subtab-title">الإحصائيات والنسخ الاحتياطي</span>
-        <button class="secondary sm" onclick="goBackToLookup()">↩️ عودة للبحث</button>
-      </div>
-      <div id="statsArea"></div>
-    </section>
-
-    <section class="panel" id="panel-trash">
-      <div class="subtab-bar">
-        <span class="subtab-title">سلة المحذوفات</span>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="danger sm" id="emptyTrashBtn" onclick="emptyTrash()">🗑️ إفراغ السلة</button>
-          <button class="secondary sm" onclick="goBackToLookup()">↩️ عودة للبحث</button>
-        </div>
-      </div>
-      <div id="trashList"></div>
     </section>
   </div>
-
-  <div class="lens-modal" id="lensModal">
-    <div class="lens-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="color:var(--primary);">📷 العدسة (التقاط أو رفع صورة لاستخراج الكلمة)</strong>
-        <button class="secondary sm" onclick="closeLensModal()">إغلاق</button>
-      </div>
-      <video id="lensVideo" class="lens-video" autoplay playsinline muted></video>
-      <canvas id="lensCanvas" style="display:none;"></canvas>
-      <div class="btn-group">
-        <button class="success sm" onclick="captureLensFrame()">📸 التقاط وتحليل</button>
-        <button class="secondary sm" id="nativeCamBtn" style="display:none;" onclick="triggerNativeCamera()">📱 كاميرا الهاتف</button>
-        <button class="secondary sm" onclick="document.getElementById('lensFileInput').click()">🖼️ رفع صورة</button>
-        <input type="file" id="lensFileInput" accept="image/*" style="display:none;" onchange="handleLensFile(this)" />
-      </div>
-      <div id="lensStatus" class="meta" style="margin-top:8px;"></div>
-      <div id="lensTextPanel" style="display:none;margin-top:12px;">
-        <label for="lensRecognizedText" style="display:block;margin-bottom:6px;">النص المستخرج (يمكنك تصحيحه):</label>
-        <textarea id="lensRecognizedText" rows="4" maxlength="2000" style="width:100%;"></textarea>
-        <div class="btn-group" style="margin-top:8px;">
-          <button class="success sm" onclick="searchLensFullText()">🔎 بحث بالنص كله</button>
-          <button class="secondary sm" onclick="copyLensText()">📋 نسخ النص</button>
-        </div>
-        <div class="meta" style="margin-top:10px;">اختر كلمة أو عبارة للبحث عنها:</div>
-        <div id="lensCandidates" class="btn-group" style="margin-top:6px;"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
 
   <script>
-    let currentTab = 'lookup';
-    let lastSpokenText = '';
-    let currentReminderWord = null;
-    let reminderTimer = null;
-    let reviewQueue = [];
-    let reviewIndex = 0;
-    let reviewShowAnswer = false;
-    const pendingDeleteTimers = {};
-    const onlineCandidates = {};
+    const STORAGE_KEY = 'vocab_app_words_v1';
+    const LOCAL_DICT = {
+      example: { pos: 'noun', ipa: '/ɪɡˈzɑːmpəl/', ar: 'مثال / نموذج', def: 'A thing characteristic of its kind or illustrating a general rule.' },
+      book: { pos: 'noun', ipa: '/bʊk/', ar: 'كتاب', def: 'A written or printed work consisting of pages.' },
+      learn: { pos: 'verb', ipa: '/lɜːrn/', ar: 'يتعلّم', def: 'Gain or acquire knowledge of or skill in something.' },
+      voice: { pos: 'noun', ipa: '/vɔɪs/', ar: 'صوت', def: 'The sound produced in a person’s larynx.' }
+    };
 
-    function esc(s) {
-      return String(s ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    let words = loadWords();
+    let currentReviewWord = null;
+
+    const searchInput = document.getElementById('searchInput');
+    const resultBox = document.getElementById('resultBox');
+    const lensFileInput = document.getElementById('lensFileInput');
+
+    function loadWords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 2500);
+    function saveWords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+      renderStatsAndLists();
     }
 
-    function setTtsStatus(msg) {
-      document.getElementById('ttsStatus').textContent = msg || '';
+    function setStatus(msg, type = '') {
+      resultBox.className = 'status' + (type ? ' ' + type : '');
+      resultBox.textContent = msg;
     }
 
-    async function speakText(text, lang = 'en-US') {
-      const clean = String(text || '').trim();
-      if (!clean) {
-        setTtsStatus('لا يوجد نص للنطق');
+    // 1) النطق (جسر أندرويد أولاً ثم Web Speech)
+    function speakWord(text, lang = 'en-US') {
+      const value = (text || searchInput.value || '').trim();
+      if (!value) {
+        setStatus('اكتب كلمة أولاً للنطق.', 'err');
         return;
       }
-      lastSpokenText = clean;
-      setTtsStatus('نطق: ' + clean);
-
-      let webSpoke = false;
+      if (window.Android && typeof window.Android.speak === 'function') {
+        window.Android.speak(value, lang);
+        return;
+      }
       if ('speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(clean);
-          utter.lang = lang;
-          utter.rate = 0.95;
-          utter.onend = () => setTtsStatus('تم النطق: ' + clean);
-          window.speechSynthesis.speak(utter);
-          webSpoke = true;
-        } catch (_) {}
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(value);
+        utter.lang = lang;
+        window.speechSynthesis.speak(utter);
+      } else {
+        setStatus('محرك النطق غير متاح على هذا الجهاز.', 'err');
       }
+    }
 
-      try {
-        const res = await fetch('/api/tts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: clean, lang })
-        });
-        const data = await res.json();
-        if (data.ok) {
-          setTtsStatus('تم النطق عبر Termux: ' + clean);
+    // 2) الإدخال الصوتي
+    function startVoiceInput(lang = 'en-US') {
+      window.onNativeSpeechResult = (transcript) => {
+        const clean = (transcript || '').trim();
+        if (!clean) {
+          setStatus('لم يتم التقاط صوت واضح.', 'err');
           return;
         }
-      } catch (_) {}
-
-      if (!webSpoke) {
-        setTtsStatus('تعذر النطق في هذا المتصفح');
-      }
-    }
-
-    function speakCurrentSearch() {
-      const q = document.getElementById('searchInput').value.trim() || lastSpokenText;
-      speakText(q, 'en-US');
-    }
-
-    function goBackToLookup() {
-      switchTab('lookup');
-      const inp = document.getElementById('searchInput');
-      if (inp) inp.focus();
-    }
-
-    function switchTab(tab, pushUrl = true) {
-      currentTab = tab;
-      document.querySelectorAll('.tab-btn').forEach((b) => {
-        b.classList.toggle('active', b.dataset.tab === tab);
-      });
-      document.querySelectorAll('.panel').forEach((p) => {
-        p.classList.toggle('active', p.id === 'panel-' + tab);
-      });
-      if (pushUrl) {
-        const u = new URL(window.location.href);
-        u.searchParams.set('tab', tab);
-        history.replaceState(null, '', u.toString());
-      }
-      if (tab === 'words') loadWords();
-      if (tab === 'review') loadReview();
-      if (tab === 'stats') loadStats();
-      if (tab === 'trash') loadTrash();
-      refreshBadge();
-    }
-
-    async function refreshBadge() {
-      try {
-        const res = await fetch('/api/stats');
-        const data = await res.json();
-        if (data.ok) {
-          document.getElementById('dueBadge').textContent = 'للمراجعة اليوم: ' + data.due_count;
-        }
-      } catch (_) {}
-    }
-
-    function explainPosAr(posVal) {
-      const p = String(posVal || '').trim().toLowerCase();
-      const map = {
-        noun: 'اسم \u2014 يدل على شخص أو شيء أو مكان أو فكرة.',
-        verb: 'فعل \u2014 يدل على حدث أو حالة أو حركة.',
-        adjective: 'صفة \u2014 تصف الاسم وتوضح خصائصه أو درجته.',
-        adverb: 'ظرف / حال \u2014 يوضح كيفية أو زمان أو مكان أو درجة الفعل أو الصفة.',
-        pronoun: 'ضمير \u2014 يحل محل الاسم لتجنب التكرار.',
-        preposition: 'حرف جر \u2014 يربط اسماً أو ضميراً بباقي الجملة.',
-        conjunction: 'حرف عطف / رابط \u2014 يربط بين كلمات أو عبارات أو جمل.',
-        interjection: 'اسم فعل / تعبير تعجبي \u2014 يعبر عن شعور أو دهشة أو نداء.',
-        determiner: 'محدد \u2014 يحدد الاسم أو يعرّفه مثل أدوات التعريف والتنكير أو الإشارة.'
+        searchInput.value = clean;
+        searchWord(clean);
       };
-      if (!p) return '';
-      for (const k of Object.keys(map)) {
-        if (p.includes(k)) return map[k];
-      }
-      return 'نوع نحوي (' + posVal + ').';
-    }
 
-    function renderOrderedFieldsHtml(item, emptyExampleText = '') {
-      const meaningHtml = item.meaning_ar
-        ? `<div class="meaning-ar" dir="rtl">${esc(item.meaning_ar)}</div>`
-        : '';
-
-      const posExplain = explainPosAr(item.pos);
-      const posHtml = posExplain
-        ? `<div class="pos-note" dir="rtl"><strong>شرح النوع${item.pos ? ` (${esc(item.pos)})` : ''}:</strong> ${esc(posExplain)}</div>`
-        : '';
-
-      let exHtml = '';
-      if (item.example_en || item.example_ar) {
-        exHtml = `
-          <div class="ex-box">
-            <div class="meta" style="margin-top:0;">مثال:</div>
-            ${item.example_en ? `<div class="ex-en" dir="ltr">${esc(item.example_en)}</div>` : ''}
-            ${item.example_ar ? `<div class="ex-ar" dir="rtl">${esc(item.example_ar)}</div>` : ''}
-          </div>
-        `;
-      } else if (emptyExampleText) {
-        exHtml = `<div class="meta">${esc(emptyExampleText)}</div>`;
-      }
-
-      return meaningHtml + posHtml + exHtml;
-    }
-
-    function renderWordCard(w, mode = 'words') {
-      const id = Number(w.id);
-      const wordEsc = esc(w.word);
-      const ipaEsc = esc(w.ipa);
-      const lvl = Number(w.level || 0);
-      const nextRev = esc(w.next_review || 'اليوم');
-      const orderedBody = renderOrderedFieldsHtml(w);
-
-      let actionsHtml = '';
-      if (mode === 'trash') {
-        actionsHtml = `
-          <div class="btn-group">
-            <button class="success sm" onclick="restoreWord(${id})">♻️ استعادة</button>
-            <button class="danger sm" onclick="deleteWordPermanent(${id})">❌ حذف نهائي</button>
-          </div>
-        `;
-      } else {
-        actionsHtml = `
-          <div class="btn-group">
-            <button class="sm" data-speak="${wordEsc}" onclick="speakText(this.dataset.speak, 'en-US')">🔊 نطق</button>
-            <button class="secondary sm" onclick="openEditForm(${id})">✏️ تعديل</button>
-            <button class="warn sm" onclick="resetProgress(${id})">🔄 تصفير</button>
-            <button class="danger sm" id="del-btn-${id}" onclick="startDeleteWord(${id})">🗑️ حذف</button>
-            <button class="secondary sm hidden-btn" id="cancel-del-btn-${id}" onclick="cancelDeleteWord(${id})">إلغاء الحذف</button>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="card" id="word-card-${id}">
-          <div class="word-title">${wordEsc} ${ipaEsc ? `<span style="font-size:0.9rem;color:var(--muted);">${ipaEsc}</span>` : ''}</div>
-          <div class="meta">المستوى: ${lvl}/5 • المراجعة القادمة: ${nextRev}</div>
-          ${orderedBody}
-          ${actionsHtml}
-        </div>
-      `;
-    }
-
-    async function runSearch() {
-      const q = document.getElementById('searchInput').value.trim();
-      const box = document.getElementById('searchResults');
-      if (!q) {
-        box.innerHTML = '';
-        return;
-      }
-      box.innerHTML = '<div class="card">جاري البحث...</div>';
-      try {
-        const res = await fetch('/api/search?q=' + encodeURIComponent(q) + '&online=1');
-        const data = await res.json();
-        let htmlOut = '';
-
-        if (data.local && data.local.length > 0) {
-          htmlOut += data.local.map((w) => renderWordCard(w, 'words')).join('');
-        }
-
-        if (data.online) {
-          const o = data.online;
-          const key = 'cand_' + Date.now();
-          onlineCandidates[key] = o;
-          const orderedBody = renderOrderedFieldsHtml(o, 'لم يتوفر مثال موثوق لهذه الكلمة في المصدر.');
-          htmlOut += `
-            <div class="card" style="border-color:var(--accent);">
-              <div class="meta" style="color:#86efac;">نتيجة من الإنترنت</div>
-              <div class="word-title">${esc(o.word)} ${o.ipa ? `<span style="font-size:0.9rem;color:var(--muted);">${esc(o.ipa)}</span>` : ''}</div>
-              ${orderedBody}
-              <div class="btn-group">
-                <button class="sm" data-speak="${esc(o.word || '')}" onclick="speakText(this.dataset.speak, 'en-US')">🔊 نطق</button>
-                <button class="success sm" data-cand="${esc(key)}" onclick="saveOnlineCandidate(this.dataset.cand)">➕ حفظ في المفكرة</button>
-              </div>
-            </div>
-          `;
-        }
-
-        if (!htmlOut) {
-          htmlOut = '<div class="card">لا توجد نتائج مطابقة. يمكنك إضافتها يدوياً بالأسفل.</div>';
-        }
-        box.innerHTML = htmlOut;
-      } catch (_) {
-        box.innerHTML = '<div class="card">حدث خطأ أثناء البحث.</div>';
-      }
-    }
-
-    async function saveOnlineCandidate(key) {
-      const o = onlineCandidates[key];
-      if (!o) return;
-      const res = await fetch('/api/words', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(o)
-      });
-      const data = await res.json();
-      if (data.ok) {
-        showToast('تم حفظ الكلمة');
-        refreshBadge();
-        runSearch();
-      } else {
-        showToast(data.error || 'تعذر الحفظ');
-      }
-    }
-
-    function clearManualForm() {
-      ['newWord', 'newMeaningAr', 'newPos', 'newIpa', 'newExEn', 'newExAr'].forEach((id) => {
-        document.getElementById(id).value = '';
-      });
-    }
-
-    async function saveManualWord() {
-      const word = document.getElementById('newWord').value.trim();
-      if (!word) {
-        showToast('اكتب الكلمة الإنجليزية أولاً');
-        return;
-      }
-      const body = {
-        word,
-        meaning_ar: document.getElementById('newMeaningAr').value.trim(),
-        pos: document.getElementById('newPos').value.trim(),
-        ipa: document.getElementById('newIpa').value.trim(),
-        example_en: document.getElementById('newExEn').value.trim(),
-        example_ar: document.getElementById('newExAr').value.trim()
-      };
-      const res = await fetch('/api/words', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
-      const data = await res.json();
-      if (data.ok) {
-        showToast('تم الحفظ');
-        clearManualForm();
-        refreshBadge();
-        if (currentTab === 'words') loadWords();
-      } else {
-        showToast(data.error || 'تعذر الحفظ');
-      }
-    }
-
-    async function loadWords() {
-      const q = document.getElementById('wordsFilterInput').value.trim();
-      const res = await fetch('/api/words?tab=words&q=' + encodeURIComponent(q));
-      const data = await res.json();
-      const box = document.getElementById('wordsList');
-      if (!data.ok || !data.words.length) {
-        box.innerHTML = '<div class="card">لا توجد كلمات محفوظة.</div>';
-        return;
-      }
-      box.innerHTML = data.words.map((w) => renderWordCard(w, 'words')).join('');
-    }
-
-    function startDeleteWord(id) {
-      const delBtn = document.getElementById('del-btn-' + id);
-      const cancelBtn = document.getElementById('cancel-del-btn-' + id);
-      if (delBtn) delBtn.classList.add('hidden-btn');
-      if (cancelBtn) cancelBtn.classList.remove('hidden-btn');
-      showToast('سيتم النقل للمحذوفات خلال 3 ثوانٍ');
-
-      if (pendingDeleteTimers[id]) clearTimeout(pendingDeleteTimers[id]);
-      pendingDeleteTimers[id] = setTimeout(async () => {
-        delete pendingDeleteTimers[id];
-        const res = await fetch('/api/words/' + id, { method: 'DELETE' });
-        const data = await res.json();
-        if (data.ok) {
-          const card = document.getElementById('word-card-' + id);
-          if (card) card.remove();
-          showToast('تم النقل للمحذوفات');
-          refreshBadge();
-        }
-      }, 3000);
-    }
-
-    function cancelDeleteWord(id) {
-      if (pendingDeleteTimers[id]) {
-        clearTimeout(pendingDeleteTimers[id]);
-        delete pendingDeleteTimers[id];
-      }
-      const delBtn = document.getElementById('del-btn-' + id);
-      const cancelBtn = document.getElementById('cancel-del-btn-' + id);
-      if (delBtn) delBtn.classList.remove('hidden-btn');
-      if (cancelBtn) cancelBtn.classList.add('hidden-btn');
-      showToast('تم إلغاء الحذف');
-    }
-
-    async function resetProgress(id) {
-      const res = await fetch('/api/words/' + id + '/reset', { method: 'POST' });
-      const data = await res.json();
-      if (data.ok) {
-        showToast('تم التصفير');
-        refreshBadge();
-        if (currentTab === 'words') loadWords();
-      }
-    }
-
-    async function openEditForm(id) {
-      const res = await fetch('/api/words?tab=words');
-      const data = await res.json();
-      const target = (data.words || []).find((x) => Number(x.id) === Number(id));
-      if (!target) return;
-      const card = document.getElementById('word-card-' + id);
-      if (!card) return;
-      card.innerHTML = `
-        <div class="meta">تعديل الكلمة</div>
-        <label>الكلمة</label>
-        <input type="text" id="edit-w-${id}" value="${esc(target.word)}" />
-        <label>ترجمة الكلمة (بالعربية)</label>
-        <input type="text" id="edit-ar-${id}" value="${esc(target.meaning_ar)}" />
-        <div class="grid-2">
-          <div>
-            <label>النوع النحوي (POS)</label>
-            <input type="text" id="edit-pos-${id}" value="${esc(target.pos)}" />
-          </div>
-          <div>
-            <label>النطق الصوتي (IPA)</label>
-            <input type="text" id="edit-ipa-${id}" value="${esc(target.ipa)}" />
-          </div>
-        </div>
-        <label>مثال بالإنجليزية</label>
-        <textarea id="edit-exen-${id}">${esc(target.example_en)}</textarea>
-        <label>ترجمة المثال</label>
-        <textarea id="edit-exar-${id}">${esc(target.example_ar)}</textarea>
-        <div class="btn-group">
-          <button class="success sm" onclick="saveEditedWord(${id})">💾 حفظ</button>
-          <button class="secondary sm" onclick="loadWords()">إلغاء</button>
-        </div>
-      `;
-    }
-
-    async function saveEditedWord(id) {
-      const body = {
-        word: document.getElementById('edit-w-' + id).value.trim(),
-        meaning_ar: document.getElementById('edit-ar-' + id).value.trim(),
-        pos: document.getElementById('edit-pos-' + id).value.trim(),
-        ipa: document.getElementById('edit-ipa-' + id).value.trim(),
-        example_en: document.getElementById('edit-exen-' + id).value.trim(),
-        example_ar: document.getElementById('edit-exar-' + id).value.trim()
-      };
-      const res = await fetch('/api/words/' + id, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
-      const data = await res.json();
-      if (data.ok) {
-        showToast('تم التحديث');
-        loadWords();
-      } else {
-        showToast(data.error || 'تعذر التحديث');
-      }
-    }
-
-    async function loadTrash() {
-      const res = await fetch('/api/words?tab=trash');
-      const data = await res.json();
-      const box = document.getElementById('trashList');
-      const emptyBtn = document.getElementById('emptyTrashBtn');
-      if (!data.ok || !data.words.length) {
-        if (emptyBtn) emptyBtn.classList.add('hidden-btn');
-        box.innerHTML = '<div class="card">سلة المحذوفات فارغة.</div>';
-        return;
-      }
-      if (emptyBtn) emptyBtn.classList.remove('hidden-btn');
-      box.innerHTML = data.words.map((w) => renderWordCard(w, 'trash')).join('');
-    }
-
-    async function restoreWord(id) {
-      const res = await fetch('/api/words/' + id + '/restore', { method: 'POST' });
-      const data = await res.json();
-      if (data.ok) {
-        showToast('تمت الاستعادة');
-        refreshBadge();
-        loadTrash();
-      }
-    }
-
-    async function deleteWordPermanent(id) {
-      if (!confirm('هل أنت متأكد من حذف هذه الكلمة نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.')) return;
-      const res = await fetch('/api/words/' + id + '?permanent=1', { method: 'DELETE' });
-      const data = await res.json();
-      if (data.ok) {
-        showToast('تم الحذف النهائي');
-        loadTrash();
-      }
-    }
-
-    async function emptyTrash() {
-      const res = await fetch('/api/trash/empty', { method: 'POST' });
-      const data = await res.json();
-      if (data.ok) {
-        showToast('تم إفراغ السلة (' + (data.deleted || 0) + ')');
-        loadTrash();
-      }
-    }
-
-    async function loadReview() {
-      const res = await fetch('/api/words?tab=review');
-      const data = await res.json();
-      reviewQueue = data.words || [];
-      reviewIndex = 0;
-      reviewShowAnswer = false;
-      renderReviewCard();
-    }
-
-    function renderReviewCard() {
-      const box = document.getElementById('reviewArea');
-      if (!reviewQueue.length || reviewIndex >= reviewQueue.length) {
-        box.innerHTML = `
-          <div class="card" style="text-align:center;">
-            <div style="font-size:1.1rem; font-weight:700; color:var(--accent);">لا توجد كلمات مستحقة للمراجعة الآن.</div>
-            <div class="btn-group" style="justify-content:center; margin-top:12px;">
-              <button class="secondary" onclick="goBackToLookup()">↩️ عودة للبحث</button>
-            </div>
-          </div>
-        `;
-        refreshBadge();
-        return;
-      }
-      const w = reviewQueue[reviewIndex];
-      const orderedBody = renderOrderedFieldsHtml(w);
-      box.innerHTML = `
-        <div class="card">
-          <div class="meta">بطاقة ${reviewIndex + 1} من ${reviewQueue.length} • المستوى: ${w.level}/5</div>
-          <div class="word-title" style="font-size:1.6rem; margin-top:8px;">${esc(w.word)}</div>
-          ${w.ipa ? `<div class="meta">${esc(w.ipa)}</div>` : ''}
-          <div class="btn-group">
-            <button class="sm" data-speak="${esc(w.word || '')}" onclick="speakText(this.dataset.speak, 'en-US')">🔊 نطق</button>
-            <button class="secondary sm" onclick="reviewShowAnswer = !reviewShowAnswer; renderReviewCard();">${reviewShowAnswer ? 'إخفاء' : 'إظهار الإجابة'}</button>
-          </div>
-          ${reviewShowAnswer ? `
-            <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;" />
-            ${orderedBody || '<div class="meaning-ar">لا توجد بيانات محفوظة</div>'}
-            <div class="btn-group" style="margin-top:14px;">
-              <button class="danger sm" onclick="submitReview(${w.id}, 1)">نسيت (1)</button>
-              <button class="warn sm" onclick="submitReview(${w.id}, 3)">صعب (3)</button>
-              <button class="sm" onclick="submitReview(${w.id}, 4)">جيد (4)</button>
-              <button class="success sm" onclick="submitReview(${w.id}, 5)">سهل (5)</button>
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    async function submitReview(id, quality) {
-      const res = await fetch('/api/words/' + id + '/review', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quality })
-      });
-      const data = await res.json();
-      if (data.ok) {
-        reviewIndex += 1;
-        reviewShowAnswer = false;
-        renderReviewCard();
-      }
-    }
-
-    async function loadStats() {
-      const res = await fetch('/api/stats');
-      const sRes = await fetch('/api/settings');
-      const data = await res.json();
-      const sData = await sRes.json();
-      if (!data.ok) return;
-      const st = (sData && sData.settings) || {};
-      const remEnabled = st.reminder_enabled === '1';
-      const remInterval = parseInt(st.reminder_interval_min || '30', 10) || 30;
-
-      document.getElementById('statsArea').innerHTML = `
-        <div class="card">
-          <div class="grid-2">
-            <div class="stat-box"><div class="stat-num">${data.active_count}</div><div class="stat-lbl">الكلمات النشطة</div></div>
-            <div class="stat-box"><div class="stat-num">${data.due_count}</div><div class="stat-lbl">مستحقة للمراجعة</div></div>
-            <div class="stat-box"><div class="stat-num">${data.mastered_count}</div><div class="stat-lbl">متقنة (مستوى ≥ 4)</div></div>
-            <div class="stat-box"><div class="stat-num">${data.accuracy}%</div><div class="stat-lbl">الدقة (${data.total_reviews})</div></div>
-          </div>
-          <div class="meta" style="margin-top:10px;">
-            Termux TTS: ${data.termux_tts_available ? 'متوفر ✅' : 'غير متوفر ⚠️'} • المحذوفات: ${data.trash_count}
-          </div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin:0 0 8px 0; font-size:1rem; color:var(--primary);">تصدير واستيراد</h3>
-          <div class="btn-group">
-            <a href="/api/export?format=json"><button class="secondary sm">⬇️ JSON</button></a>
-            <a href="/api/export?format=csv"><button class="secondary sm">⬇️ CSV</button></a>
-            <button class="sm" onclick="document.getElementById('importFileInput').click()">⬆️ استيراد</button>
-            <input type="file" id="importFileInput" accept=".json,.csv" style="display:none;" onchange="uploadImportFile(this)" />
-          </div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin:0 0 8px 0; font-size:1rem; color:var(--primary);">النسخ الاحتياطي اليدوي</h3>
-          <div class="meta">لا يتم إنشاء نسخة جديدة إلا عند الضغط على الزر. النسخ السابقة لا تُحذف إلا وفق حد الاحتفاظ.</div>
-          <div class="btn-group">
-            <button class="success sm" onclick="createManualBackup()">💾 إنشاء نسخة الآن</button>
-            <button class="secondary sm" onclick="loadBackupList()">عرض النسخ السابقة</button>
-          </div>
-          <div id="backupList" class="meta" style="margin-top:10px;"></div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin:0 0 8px 0; font-size:1rem; color:var(--primary);">التذكير العشوائي</h3>
-          <label>الفاصل بالدقائق</label>
-          <input type="text" id="remIntervalInput" value="${remInterval}" />
-          <div class="btn-group">
-            <button class="success sm" onclick="saveReminderSettings(true)">تفعيل</button>
-            <button class="secondary sm" onclick="saveReminderSettings(false)">إيقاف</button>
-            <button class="secondary sm" onclick="fetchRandomReminder(true)">تجربة الآن</button>
-          </div>
-          <div class="meta" style="margin-top:8px;">الحالة: ${remEnabled ? `مفعّل (كل ${remInterval} د)` : 'متوقف'}</div>
-        </div>
-      `;
-    }
-
-    async function createManualBackup() {
-      try {
-        const res = await fetch('/api/backup', { method: 'POST' });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || 'تعذر إنشاء النسخة');
-        showToast('تم إنشاء النسخة الاحتياطية بنجاح');
-        loadBackupList();
-      } catch (e) {
-        showToast(e.message || 'حدث خطأ أثناء النسخ الاحتياطي');
-      }
-    }
-
-    async function loadBackupList() {
-      const box = document.getElementById('backupList');
-      if (!box) return;
-      try {
-        const res = await fetch('/api/backups');
-        const data = await res.json();
-        const items = data.backups || [];
-        if (!items.length) {
-          box.textContent = 'لا توجد نسخ احتياطية حتى الآن.';
-          return;
-        }
-        box.innerHTML = items.map((b) => {
-          const kb = Math.max(1, Math.round(Number(b.size || 0) / 1024));
-          return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--border);">
-            <span>${esc(b.modified)} • ${kb} KB</span>
-            <a href="/api/backups/${encodeURIComponent(b.filename)}" style="color:var(--primary);">تنزيل النسخة</a>
-          </div>`;
-        }).join('');
-      } catch (_) {
-        box.textContent = 'تعذر تحميل قائمة النسخ.';
-      }
-    }
-
-    async function uploadImportFile(input) {
-      if (!input.files || !input.files[0]) return;
-      const fd = new FormData();
-      fd.append('file', input.files[0]);
-      try {
-        const res = await fetch('/api/import', { method: 'POST', body: fd });
-        let data = null;
-        try {
-          data = await res.json();
-        } catch (_) {
-          data = null;
-        }
-        if (!res.ok || !data || data.ok !== true) {
-          const message = (data && data.error)
-            ? data.error
-            : (!res.ok
-              ? 'فشل الاستيراد: خطأ من الخادم (' + res.status + ')'
-              : 'استجابة غير مفهومة من الخادم');
-          showToast(message);
-          return;
-        }
-        showToast('تم استيراد ' + (data.imported || 0) + ' كلمة');
-        refreshBadge();
-        loadStats();
-      } catch (_) {
-        showToast('تعذر الاتصال بالخادم أثناء الاستيراد. تحقق من الاتصال ثم حاول مجددًا.');
-      } finally {
-        input.value = '';
-      }
-    }
-
-    async function saveReminderSettings(enabled) {
-      const interval = Math.max(1, parseInt(document.getElementById('remIntervalInput').value, 10) || 30);
-      await fetch('/api/settings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reminder_enabled: enabled ? '1' : '0', reminder_interval_min: String(interval) })
-      });
-      setupReminderLoop(enabled, interval);
-      showToast(enabled ? 'تم التفعيل' : 'تم الإيقاف');
-      loadStats();
-    }
-
-    function setupReminderLoop(enabled, intervalMin) {
-      if (reminderTimer) {
-        clearInterval(reminderTimer);
-        reminderTimer = null;
-      }
-      if (enabled) {
-        reminderTimer = setInterval(() => fetchRandomReminder(false), intervalMin * 60 * 1000);
-      }
-    }
-
-    async function fetchRandomReminder(forceShow) {
-      try {
-        const res = await fetch('/api/reminder/random');
-        const data = await res.json();
-        if (!data.ok || !data.word) {
-          if (forceShow) showToast('لا توجد كلمات للتذكير');
-          return;
-        }
-        currentReminderWord = data.word;
-        document.getElementById('reminderContent').innerHTML =
-          `<strong>${esc(data.word.word)}</strong> \u2014 ${esc(data.word.meaning_ar || '')}`;
-        document.getElementById('reminderBanner').classList.add('show');
-      } catch (_) {}
-    }
-
-    function speakReminder() {
-      if (currentReminderWord && currentReminderWord.word) {
-        speakText(currentReminderWord.word, 'en-US');
-      }
-    }
-
-    function dismissReminder() {
-      document.getElementById('reminderBanner').classList.remove('show');
-    }
-
-    let speechRecognition = null;
-    let isListening = false;
-    let lensStream = null;
-    let tesseractPromise = null;
-
-    function setMediaStatus(msg) {
-      const el = document.getElementById('mediaStatus');
-      if (el) el.textContent = msg || '';
-    }
-
-    function setLensStatus(msg) {
-      const el = document.getElementById('lensStatus');
-      if (el) el.textContent = msg || '';
-    }
-
-    function onAndroidVoiceResult(text) {
-      const cleaned = String(text || '').replace(/[.,!?؟،]+$/g, '').trim();
-      if (cleaned) {
-        document.getElementById('searchInput').value = cleaned;
-        setMediaStatus('🎤 تم التعرف صوتياً على: ' + cleaned);
-        runSearch();
-      }
-    }
-
-    async function onAndroidCameraResult(dataUrl) {
-      if (!dataUrl) return;
-      document.getElementById('lensModal').classList.add('show');
-      await runOcrOnSource(dataUrl);
-    }
-
-    function triggerNativeCamera() {
-      if (window.AndroidBridge && typeof window.AndroidBridge.openNativeCamera === 'function') {
-        setLensStatus('جاري فتح كاميرا الهاتف...');
-        window.AndroidBridge.openNativeCamera();
-      }
-    }
-
-    function toggleVoiceInput() {
-      const qVal = document.getElementById('searchInput').value.trim();
-      const targetLang = /[\u0600-\u06FF]/.test(qVal) ? 'ar-EG' : 'en-US';
-
-      if (window.AndroidBridge && typeof window.AndroidBridge.startVoice === 'function') {
-        setMediaStatus('🎤 جاري الاستماع عبر أندرويد...');
-        window.AndroidBridge.startVoice(targetLang);
+      if (window.Android && typeof window.Android.startSpeechInput === 'function') {
+        window.Android.startSpeechInput(lang);
         return;
       }
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const btn = document.getElementById('voiceBtn');
       if (!SpeechRec) {
-        showToast('الأمر الصوتي غير مدعوم في هذا المتصفح');
-        setMediaStatus('تلميح: استخدم متصفح يدعم Web Speech API أو شغّل التطبيق عبر APK.');
+        setStatus('الإدخال الصوتي غير مدعوم في هذا الـ WebView.', 'err');
         return;
       }
+      const rec = new SpeechRec();
+      rec.lang = lang;
+      rec.onresult = (e) => window.onNativeSpeechResult(e.results[0][0].transcript);
+      rec.onerror = (e) => setStatus('خطأ في الصوت: ' + e.error, 'err');
+      rec.start();
+    }
 
-      if (isListening && speechRecognition) {
-        speechRecognition.stop();
+    // 3) البحث (أونلاين + ترجمة + fallback محلي بتفاصيل خطأ واضحة)
+    async function searchWord(queryText) {
+      const q = (queryText ?? searchInput.value ?? '').trim().toLowerCase();
+      if (!q) {
+        setStatus('أدخل كلمة للبحث.', 'err');
         return;
       }
+      searchInput.value = q;
+      setStatus('جاري البحث عن: ' + q + ' ...');
 
-      speechRecognition = new SpeechRec();
-      speechRecognition.lang = targetLang;
-      speechRecognition.interimResults = false;
-      speechRecognition.maxAlternatives = 1;
+      const errors = [];
+      let entry = null;
 
-      speechRecognition.onstart = () => {
-        isListening = true;
-        if (btn) btn.classList.add('voice-listening');
-        setMediaStatus('🎤 جاري الاستماع... تحدث الآن');
-      };
-
-      speechRecognition.onresult = (ev) => {
-        const transcript = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
-        const cleaned = transcript.replace(/[.,!?؟،]+$/g, '').trim();
-        if (cleaned) {
-          document.getElementById('searchInput').value = cleaned;
-          setMediaStatus('تم التعرف صوتياً على: ' + cleaned);
-          runSearch();
-        }
-      };
-
-      speechRecognition.onerror = (ev) => {
-        setMediaStatus('تعذر التعرف الصوتي: ' + (ev.error || 'خطأ'));
-      };
-
-      speechRecognition.onend = () => {
-        isListening = false;
-        if (btn) btn.classList.remove('voice-listening');
-      };
-
+      // قاموس إنجليزي مجاني
       try {
-        speechRecognition.start();
-      } catch (_) {
-        isListening = false;
-        if (btn) btn.classList.remove('voice-listening');
-        showToast('تعذر تشغيل الميكروفون');
-      }
-    }
-
-    async function openLensModal() {
-      const modal = document.getElementById('lensModal');
-      const video = document.getElementById('lensVideo');
-      const nativeBtn = document.getElementById('nativeCamBtn');
-      const hasBridge = !!(window.AndroidBridge && typeof window.AndroidBridge.openNativeCamera === 'function');
-      if (nativeBtn) nativeBtn.style.display = hasBridge ? 'inline-block' : 'none';
-
-      modal.classList.add('show');
-      setLensStatus('جاري تشغيل الكاميرا...');
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setLensStatus(hasBridge
-          ? 'اضغط «📱 كاميرا الهاتف» أو «🖼️ رفع صورة» لاستخراج الكلمة.'
-          : 'الكاميرا المباشرة غير متاحة؛ يمكنك استخدام «رفع صورة».');
-        return;
-      }
-      try {
-        lensStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false
-        });
-        video.srcObject = lensStream;
-        setLensStatus('وجّه الكاميرا نحو الكلمة ثم اضغط «التقاط وتحليل».');
-      } catch (_) {
-        setLensStatus('تعذر فتح الكاميرا (تحقق من الصلاحيات أو HTTPS/Localhost)، أو استخدم «رفع صورة».');
-      }
-    }
-
-    function closeLensModal() {
-      const modal = document.getElementById('lensModal');
-      modal.classList.remove('show');
-      if (lensStream) {
-        lensStream.getTracks().forEach((t) => t.stop());
-        lensStream = null;
-      }
-      const video = document.getElementById('lensVideo');
-      if (video) video.srcObject = null;
-    }
-
-    function loadTesseract() {
-      if (window.Tesseract) return Promise.resolve(window.Tesseract);
-      if (tesseractPromise) return tesseractPromise;
-      tesseractPromise = new Promise((resolve, reject) => {
-        const urls = [
-          'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
-          'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js'
-        ];
-        let i = 0;
-        let done = false;
-        const fail = (msg) => {
-          if (done) return;
-          done = true;
-          tesseractPromise = null;
-          reject(new Error(msg));
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q)}`);
+        if (!res.ok) throw new Error('Dictionary HTTP ' + res.status);
+        const data = await res.json();
+        const first = data[0];
+        const phon = first?.phonetics?.find(p => p.text)?.text || '';
+        const meaning = first?.meanings?.[0];
+        entry = {
+          word: q,
+          pos: meaning?.partOfSpeech || '',
+          ipa: phon,
+          def: meaning?.definitions?.[0]?.definition || '',
+          ar: ''
         };
-        const tryNext = () => {
-          if (i >= urls.length) return fail('OCR load failed');
-          const s = document.createElement('script');
-          s.src = urls[i++];
-          s.async = true;
-          s.crossOrigin = 'anonymous';
-          const timer = setTimeout(() => {
-            s.onload = s.onerror = null;
-            s.remove();
-            tryNext();
-          }, 12000);
-          s.onload = () => {
-            clearTimeout(timer);
-            if (done) return;
-            if (window.Tesseract) {
-              done = true;
-              resolve(window.Tesseract);
-            } else {
-              s.remove();
-              tryNext();
-            }
-          };
-          s.onerror = () => {
-            clearTimeout(timer);
-            if (done) return;
-            s.remove();
-            tryNext();
-          };
-          document.head.appendChild(s);
-        };
-        tryNext();
-      });
-      return tesseractPromise;
-    }
-
-    function buildLensCandidates(rawText) {
-      const text = String(rawText || '').replace(/\s+/g, ' ').trim();
-      const words = text.match(/[A-Za-z][A-Za-z'-]{1,30}/g) || [];
-      const candidates = [];
-      const add = (value) => {
-        const v = String(value || '').trim().replace(/\s+/g, ' ');
-        if (v && !candidates.some(x => x.toLowerCase() === v.toLowerCase())) candidates.push(v);
-      };
-      for (let n = 3; n >= 2; n--) {
-        for (let i = 0; i <= words.length - n; i++) add(words.slice(i, i + n).join(' '));
-      }
-      words.forEach(add);
-      const arWords = text.match(/[\u0600-\u06FF]{2,30}/g) || [];
-      arWords.forEach(add);
-      return candidates.slice(0, 24);
-    }
-
-    function showLensText(rawText) {
-      const panel = document.getElementById('lensTextPanel');
-      const textarea = document.getElementById('lensRecognizedText');
-      const list = document.getElementById('lensCandidates');
-      if (!panel || !textarea || !list) return;
-      const clean = String(rawText || '').trim().slice(0, 2000);
-      textarea.value = clean;
-      const candidates = buildLensCandidates(clean);
-      list.innerHTML = candidates.map((word) =>
-        `<button type="button" class="secondary sm" data-lens-word="${esc(word)}" onclick="selectLensCandidate(this.dataset.lensWord)">${esc(word)}</button>`
-      ).join('') || '<span class="meta">لم يتم العثور على كلمات واضحة.</span>';
-      panel.style.display = 'block';
-    }
-
-    function selectLensCandidate(word) {
-      const picked = String(word || '').trim();
-      if (!picked) return;
-      document.getElementById('searchInput').value = picked;
-      setMediaStatus('📷 العدسة استخرجت: ' + picked);
-      closeLensModal();
-      runSearch();
-    }
-
-    function searchLensFullText() {
-      const text = (document.getElementById('lensRecognizedText')?.value || '').trim();
-      if (!text) return setLensStatus('لا يوجد نص للبحث عنه.');
-      document.getElementById('searchInput').value = text.slice(0, 120);
-      setMediaStatus('📷 البحث بالنص المستخرج من الصورة');
-      closeLensModal();
-      runSearch();
-    }
-
-    async function copyLensText() {
-      const text = document.getElementById('lensRecognizedText')?.value || '';
-      if (!text) return setLensStatus('لا يوجد نص لنسخه.');
-      try {
-        await navigator.clipboard.writeText(text);
-        setLensStatus('تم نسخ النص المستخرج.');
-      } catch (_) {
-        const area = document.getElementById('lensRecognizedText');
-        area.focus(); area.select();
-        setLensStatus('حدد النص ثم اختر نسخ من الهاتف.');
-      }
-    }
-
-    async function runOcrOnSource(source) {
-      setLensStatus('جاري تحليل الصورة واستخراج النص...');
-      const panel = document.getElementById('lensTextPanel');
-      if (panel) panel.style.display = 'none';
-      try {
-        let res = null;
-        let serverErr = '';
-        if (typeof source === 'string' && source.startsWith('data:image')) {
-          try {
-            const r = await fetch('/api/ocr', {
-              method: 'POST',
-              headers: {'Content-Type': 'application/json'},
-              body: JSON.stringify({ image: source, mode: 'en' })
-            });
-            const j = await r.json();
-            if (r.ok && j && j.ok) res = { data: { text: j.text || '', confidence: j.confidence } };
-            else serverErr = (j && j.error) ? j.error : ('HTTP ' + r.status);
-          } catch (e) {
-            serverErr = (e && e.message) || 'تعذر الاتصال بـ /api/ocr';
-          }
-        }
-        if (!res) {
-          if (serverErr && !/tesseract/i.test(serverErr)) throw new Error(serverErr);
-          const Tess = await loadTesseract();
-          let ocrInput = source;
-          if (typeof source === 'string' && source.startsWith('data:image')) {
-            try {
-              const img = await new Promise((resolve, reject) => {
-                const el = new Image(); el.onload = () => resolve(el); el.onerror = reject; el.src = source;
-              });
-              const maxW = 1400;
-              const scale = Math.min(1, maxW / (img.naturalWidth || maxW));
-              const c = document.createElement('canvas');
-              c.width = Math.max(1, Math.round((img.naturalWidth || maxW) * scale));
-              c.height = Math.max(1, Math.round((img.naturalHeight || maxW) * scale));
-              const ctx = c.getContext('2d');
-              ctx.filter = 'contrast(1.15)';
-              ctx.drawImage(img, 0, 0, c.width, c.height);
-              ocrInput = c.toDataURL('image/jpeg', 0.9);
-            } catch (_) {}
-          }
-          res = await Promise.race([
-            Tess.recognize(ocrInput, 'eng'),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('انتهت مهلة OCR')), 30000))
-          ]);
-        }
-        const recognized = String(res && res.data && res.data.text || '').trim();
-        if (!recognized) {
-          setLensStatus('لم يتم العثور على نص واضح. جرّب إضاءة أفضل أو قرّب الصورة.');
-          return;
-        }
-        showLensText(recognized);
-        const count = buildLensCandidates(recognized).length;
-        const confidence = Number(res && res.data && res.data.confidence);
-        const confidenceNote = Number.isFinite(confidence) ? ' · ثقة OCR التقريبية ' + Math.round(confidence) + '%' : '';
-        setLensStatus('تم استخراج النص. راجع الأسماء والكلمات قبل البحث. اختر كلمة أو عبارة، أو صحح النص. (' + count + ' اقتراح)' + confidenceNote);
       } catch (err) {
-        const reason = (err && (err.message || String(err))) || 'خطأ غير معروف';
-        setLensStatus('تعذر تحليل الصورة: ' + reason);
+        errors.push(err?.message || String(err));
       }
-    }
 
-    async function captureLensFrame() {
-      const video = document.getElementById('lensVideo');
-      const canvas = document.getElementById('lensCanvas');
-      if (!video || !video.videoWidth) {
-        setLensStatus('لا يوجد بث كاميرا نشط؛ استخدم «رفع صورة».');
+      // ترجمة عربية (MyMemory)
+      try {
+        const trRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=en|ar`);
+        if (!trRes.ok) throw new Error('Translate HTTP ' + trRes.status);
+        const trData = await trRes.json();
+        const translated = trData?.responseData?.translatedText || '';
+        if (translated && !translated.toUpperCase().includes('MYMEMORY WARNING')) {
+          entry = { ...(entry || { word: q, pos: '', ipa: '', def: '' }), ar: translated };
+        }
+      } catch (err) {
+        errors.push(err?.message || String(err));
+      }
+
+      // Fallback محلي
+      if (!entry && LOCAL_DICT[q]) {
+        const loc = LOCAL_DICT[q];
+        entry = { word: q, pos: loc.pos, ipa: loc.ipa, def: loc.def, ar: loc.ar };
+      }
+
+      if (!entry) {
+        setStatus('حدث خطأ أثناء البحث.\nالسبب: ' + (errors.join(' | ') || 'لا توجد نتيجة'), 'err');
         return;
       }
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      await runOcrOnSource(canvas.toDataURL('image/png'));
+
+      document.getElementById('enInput').value = entry.word;
+      document.getElementById('arInput').value = entry.ar || '';
+      document.getElementById('posInput').value = entry.pos || '';
+      document.getElementById('ipaInput').value = entry.ipa || '';
+
+      const lines = [
+        `الكلمة: ${entry.word}`,
+        entry.ipa ? `النطق: ${entry.ipa}` : null,
+        entry.pos ? `النوع: ${entry.pos}` : null,
+        entry.ar ? `الترجمة: ${entry.ar}` : null,
+        entry.def ? `التعريف: ${entry.def}` : null,
+        errors.length ? `ملاحظة شبكة: ${errors.join(' | ')}` : null
+      ].filter(Boolean);
+
+      setStatus(lines.join('\n'), 'ok');
     }
 
-    async function handleLensFile(input) {
-      if (!input.files || !input.files[0]) return;
-      const file = input.files[0];
-      input.value = '';
+    // 4) العدسة (اختيار/التقاط صورة عبر onShowFileChooser)
+    lensFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
       const reader = new FileReader();
-      reader.onload = async () => {
-        await runOcrOnSource(reader.result);
+      reader.onload = () => {
+        const guess = (file.name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        setStatus(
+          `تم اختيار الصورة: ${file.name} (${Math.round(file.size / 1024)} KB)\n` +
+          `ملاحظة: التعرف الضوئي (OCR) الكامل يحتاج مكتبة Tesseract أو خدمة خارجية.\n` +
+          (guess ? `اقتراح مبدئي من الاسم: ${guess}` : 'اكتب الكلمة الظاهرة في الصورة ثم اضغط بحث.'),
+          'ok'
+        );
       };
       reader.readAsDataURL(file);
+    });
+
+    // حفظ ومراجعة
+    document.getElementById('saveWordBtn').addEventListener('click', () => {
+      const en = document.getElementById('enInput').value.trim().toLowerCase();
+      const ar = document.getElementById('arInput').value.trim();
+      const pos = document.getElementById('posInput').value.trim();
+      const ipa = document.getElementById('ipaInput').value.trim();
+      if (!en) return setStatus('أدخل الكلمة الإنجليزية أولاً.', 'err');
+
+      const idx = words.findIndex(w => w.en === en);
+      const item = {
+        en, ar, pos, ipa,
+        interval: 1,
+        nextReview: Date.now()
+      };
+      if (idx >= 0) words[idx] = { ...words[idx], ...item };
+      else words.push(item);
+
+      saveWords();
+      setStatus(`تم حفظ "${en}" بنجاح.`, 'ok');
+    });
+
+    function renderStatsAndLists() {
+      const now = Date.now();
+      const due = words.filter(w => (w.nextReview || 0) <= now);
+      document.getElementById('dueBadge').textContent = `للمراجعة اليوم: ${due.length}`;
+      document.getElementById('wordsCount').textContent = String(words.length);
+
+      const list = document.getElementById('wordsList');
+      list.innerHTML = words.length ? '' : '<div class="small">لا توجد كلمات محفوظة بعد.</div>';
+      words.forEach((w, i) => {
+        const div = document.createElement('div');
+        div.className = 'word-item';
+        div.innerHTML = `
+          <div>
+            <strong>${w.en}</strong> <span class="small">${w.ipa || ''}</span>
+            <div class="small">${w.ar || ''} ${w.pos ? '(' + w.pos + ')' : ''}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button data-speak="${w.en}">🔊</button>
+            <button data-del="${i}">🗑️</button>
+          </div>
+        `;
+        div.querySelector('[data-speak]').onclick = () => speakWord(w.en, 'en-US');
+        div.querySelector('[data-del]').onclick = () => {
+          words.splice(i, 1);
+          saveWords();
+        };
+        list.appendChild(div);
+      });
+
+      currentReviewWord = due[0] || null;
+      const reviewCard = document.getElementById('reviewCard');
+      reviewCard.textContent = currentReviewWord
+        ? `الكلمة: ${currentReviewWord.en} ${currentReviewWord.ipa || ''}`
+        : 'لا توجد كلمات مستحقة للمراجعة الآن.';
     }
 
-    async function initApp() {
-      const params = new URLSearchParams(window.location.search);
-      const requestedTab = params.get('tab') || 'lookup';
-      const allowedTabs = ['lookup', 'words', 'review', 'stats', 'trash'];
-      const initialTab = allowedTabs.includes(requestedTab) ? requestedTab : 'lookup';
-      switchTab(initialTab, false);
-      try {
-        const res = await fetch('/api/settings');
-        const data = await res.json();
-        const st = (data && data.settings) || {};
-        setupReminderLoop(st.reminder_enabled === '1', Math.min(10080, Math.max(1, parseInt(st.reminder_interval_min || '30', 10) || 30)));
-      } catch (_) {}
+    document.getElementById('showAnswerBtn').onclick = () => {
+      if (!currentReviewWord) return;
+      document.getElementById('reviewCard').textContent =
+        `الكلمة: ${currentReviewWord.en}\nالترجمة: ${currentReviewWord.ar || '—'}\nالنوع: ${currentReviewWord.pos || '—'}`;
+    };
+
+    function rateReview(factor) {
+      if (!currentReviewWord) return;
+      const idx = words.findIndex(w => w.en === currentReviewWord.en);
+      if (idx < 0) return;
+      const nextDays = Math.max(1, Math.round((words[idx].interval || 1) * factor));
+      words[idx].interval = nextDays;
+      words[idx].nextReview = Date.now() + nextDays * 24 * 60 * 60 * 1000;
+      saveWords();
     }
 
-    initApp();
+    document.getElementById('hardBtn').onclick = () => rateReview(1);
+    document.getElementById('goodBtn').onclick = () => rateReview(2.5);
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        ['searchTab', 'wordsTab', 'reviewTab'].forEach(id => {
+          document.getElementById(id).classList.toggle('hidden', id !== btn.dataset.tab);
+        });
+      };
+    });
+
+    document.getElementById('searchBtn').onclick = () => searchWord();
+    searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') searchWord(); });
+    document.getElementById('speakBtn').onclick = () => speakWord(searchInput.value, 'en-US');
+    document.getElementById('voiceBtn').onclick = () => startVoiceInput('en-US');
+    document.getElementById('lensBtn').onclick = () => lensFileInput.click();
+
+    renderStatsAndLists();
   </script>
 </body>
 </html>
