@@ -17,6 +17,8 @@ import android.webkit.WebViewClient
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import java.io.File
 import java.util.Locale
 
 class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
@@ -27,6 +29,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private var pendingWebPermissionRequest: PermissionRequest? = null
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var cameraImageUri: Uri? = null
 
     private val permissionsLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
@@ -60,6 +63,18 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
         }
 
+    private val cameraLauncher =
+        registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+            val cb = filePathCallback
+            filePathCallback = null
+            if (cb == null) return@registerForActivityResult
+            if (success && cameraImageUri != null) {
+                cb.onReceiveValue(arrayOf(cameraImageUri!!))
+            } else {
+                cb.onReceiveValue(null)
+            }
+        }
+
     private val fileChooserLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             val cb = filePathCallback
@@ -78,6 +93,12 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
             cb.onReceiveValue(uris)
         }
+
+    private fun createTempImageUri(): Uri {
+        val imagesDir = File(cacheDir, "images").apply { mkdirs() }
+        val imageFile = File(imagesDir, "lens_${System.currentTimeMillis()}.jpg")
+        return FileProvider.getUriForFile(this, "${packageName}.fileprovider", imageFile)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -135,16 +156,31 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     this@MainActivity.filePathCallback?.onReceiveValue(null)
                     this@MainActivity.filePathCallback = filePathCallback
 
-                    val intent = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
-                        addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "image/*"
+                    val hasCameraPerm = ContextCompat.checkSelfPermission(
+                        this@MainActivity, Manifest.permission.CAMERA
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                    if (!hasCameraPerm) {
+                        permissionsLauncher.launch(arrayOf(Manifest.permission.CAMERA))
                     }
+
                     return try {
-                        fileChooserLauncher.launch(intent)
+                        val uri = createTempImageUri()
+                        cameraImageUri = uri
+                        cameraLauncher.launch(uri)
                         true
                     } catch (_: Exception) {
-                        this@MainActivity.filePathCallback = null
-                        false
+                        val fallbackIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "image/*"
+                        }
+                        try {
+                            fileChooserLauncher.launch(fallbackIntent)
+                            true
+                        } catch (_: Exception) {
+                            this@MainActivity.filePathCallback = null
+                            false
+                        }
                     }
                 }
             }
