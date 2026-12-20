@@ -18,6 +18,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.io.File
 import java.util.Locale
 
@@ -30,6 +33,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var pendingWebPermissionRequest: PermissionRequest? = null
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var cameraImageUri: Uri? = null
+
+    private val textRecognizer by lazy {
+        TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+    }
 
     private val permissionsLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
@@ -67,12 +74,15 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
             val cb = filePathCallback
             filePathCallback = null
-            if (cb == null) return@registerForActivityResult
-            if (success && cameraImageUri != null) {
-                cb.onReceiveValue(arrayOf(cameraImageUri!!))
-            } else {
-                cb.onReceiveValue(null)
+            val uri = cameraImageUri
+
+            if (!success || uri == null) {
+                cb?.onReceiveValue(null)
+                return@registerForActivityResult
             }
+
+            cb?.onReceiveValue(arrayOf(uri))
+            runOcrOnUri(uri)
         }
 
     private val fileChooserLauncher =
@@ -98,6 +108,51 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val imagesDir = File(cacheDir, "images").apply { mkdirs() }
         val imageFile = File(imagesDir, "lens_${System.currentTimeMillis()}.jpg")
         return FileProvider.getUriForFile(this, "${packageName}.fileprovider", imageFile)
+    }
+
+    private fun runOcrOnUri(uri: Uri) {
+        try {
+            val image = InputImage.fromFilePath(this, uri)
+            textRecognizer.process(image)
+                .addOnSuccessListener { visionText ->
+                    val raw = visionText.text.trim()
+                    val candidate = raw
+                        .split(Regex("\\s+"))
+                        .firstOrNull { it.any { ch -> ch.isLetter() } }
+                        ?.replace(Regex("^[^A-Za-z]+|[^A-Za-z'-]+$"), "")
+                        ?: ""
+
+                    val safeCandidate = candidate
+                        .replace("\\", "\\\\")
+                        .replace("'", "\\'")
+                    val safeRaw = raw
+                        .replace("\\", "\\\\")
+                        .replace("'", "\\'")
+                        .replace("\n", " ")
+
+                    runOnUiThread {
+                        webView.evaluateJavascript(
+                            "window.onNativeOcrResult && window.onNativeOcrResult('$safeCandidate', '$safeRaw');",
+                            null
+                        )
+                    }
+                }
+                .addOnFailureListener {
+                    runOnUiThread {
+                        webView.evaluateJavascript(
+                            "window.onNativeOcrResult && window.onNativeOcrResult('', '');",
+                            null
+                        )
+                    }
+                }
+        } catch (_: Exception) {
+            runOnUiThread {
+                webView.evaluateJavascript(
+                    "window.onNativeOcrResult && window.onNativeOcrResult('', '');",
+                    null
+                )
+            }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -212,6 +267,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     override fun onDestroy() {
+        textRecognizer.close()
         tts?.stop()
         tts?.shutdown()
         super.onDestroy()
