@@ -28,7 +28,7 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-      - uses: gradle/actions/setup-gradle@v3
+      - uses: gradle/actions/setup-gradle@v4
 
       - name: Setup Gradle Wrapper if missing
         run: |
@@ -36,6 +36,9 @@ jobs:
             gradle wrapper --gradle-version 8.7 --distribution-type bin
           fi
           chmod +x gradlew
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest
 
       - name: Build APK
         run: ./gradlew assembleDebug
