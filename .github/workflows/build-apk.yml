@@ -40,6 +40,9 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
 
+      - name: Run unit tests (offline)
+        run: ./gradlew testDebugUnitTest --offline
+
       - name: Build APK
         run: ./gradlew assembleDebug
 
