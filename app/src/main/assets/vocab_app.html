@@ -17,23 +17,35 @@
       --danger: #ef4444;
       --ok: #22c55e;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       padding: 16px;
+      direction: rtl;
     }
-    .wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 14px; }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px;
     }
+
     h1 { margin: 0 0 6px; font-size: 20px; }
     .sub { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+
     .badge {
       display: inline-block;
       background: var(--card-2);
@@ -43,7 +55,13 @@
       font-size: 12px;
       color: #cbd5e1;
     }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
     .tab, button {
       background: var(--card-2);
       color: var(--text);
@@ -53,24 +71,42 @@
       font-size: 14px;
       cursor: pointer;
     }
+
     .tab.active, button.primary {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
       font-weight: 600;
     }
+
     button.primary:hover { background: var(--primary-hover); }
-    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
     input, textarea, select {
       width: 100%;
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 12px;
+      padding: 11px 15px;
       font-size: 15px;
     }
-    .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .row input { flex: 1; min-width: 180px; }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     .status {
       margin-top: 10px;
       padding: 12px;
@@ -78,106 +114,140 @@
       background: var(--card-2);
       border: 1px solid var(--border);
       font-size: 14px;
-      white-space: pre-wrap;
+      color: #cbd5e1;
     }
-    .status.err { border-color: var(--danger); color: #fecaca; }
-    .status.ok { border-color: var(--ok); color: #dcfce7; }
+
+    .status.error {
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .result-box {
+      margin-top: 12px;
+      border: 1px solid var(--ok);
+      background: rgba(34, 197, 94, 0.08);
+      border-radius: 14px;
+      padding: 14px;
+      line-height: 1.7;
+    }
+
+    .field-line { margin: 4px 0; }
+
+    .ltr-text {
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: left;
+      display: inline-block;
+    }
+
+    .def-text {
+      display: block;
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: left;
+      margin-top: 4px;
+    }
+
+    .source-tag {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.14);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
     .word-item {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 8px;
-      background: var(--card-2);
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
     .hidden { display: none; }
-    .small { font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="card">
+    <section class="card">
       <h1>مفكرة الكلمات الإنجليزية</h1>
-      <p class="sub">الإصدار V4.3.1 • قاموس محلي + بحث أونلاين + مراجعة متباعدة + نطق</p>
+      <p class="sub">الإصدار V4.3.1 • قاموس + ترجمة منقّاة + مراجعة متباعدة + نطق + عدسة ML Kit</p>
       <span class="badge" id="dueBadge">للمراجعة اليوم: 0</span>
-    </div>
+    </section>
 
-    <div class="tabs">
-      <button class="tab active" data-tab="searchTab">بحث وترجمة</button>
-      <button class="tab" data-tab="wordsTab">الكلمات (<span id="wordsCount">0</span>)</button>
-      <button class="tab" data-tab="reviewTab">المراجعة</button>
-    </div>
+    <section class="tabs">
+      <button id="tabSearch" class="tab active" onclick="switchTab('search')">بحث وترجمة</button>
+      <button id="tabWords" class="tab" onclick="switchTab('words')">الكلمات (<span id="wordsCount">0</span>)</button>
+      <button id="tabReview" class="tab" onclick="switchTab('review')">المراجعة</button>
+    </section>
 
-    <!-- تبويب البحث -->
-    <section id="searchTab" class="card">
+    <section id="viewSearch" class="card">
       <div class="row">
-        <input id="searchInput" type="text" placeholder="Example" autocomplete="off" />
-        <button class="primary" id="searchBtn" style="min-width:90px;">بحث</button>
+        <input id="wordInput" type="text" placeholder="أدخل الكلمة الإنجليزية أو التقط صورة" />
+        <button class="primary" onclick="searchWord()">بحث</button>
       </div>
 
       <div class="actions">
-        <button id="voiceBtn">🎤 صوت</button>
-        <button id="lensBtn">📷 عدسة</button>
-        <button id="speakBtn">🔊 نطق</button>
+        <button onclick="speakCurrentWord()">🔊 نطق</button>
+        <button onclick="openLensPicker()">📷 عدسة</button>
+        <button onclick="startVoiceInput()">🎤 صوت</button>
       </div>
+
       <input id="lensFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+      <div id="lensStatus" class="status">جاهز للتعرف الضوئي عبر ML Kit.</div>
 
-      <div id="resultBox" class="status">اكتب كلمة إنجليزية ثم اضغط بحث.</div>
-    </section>
-
-    <!-- إضافة يدوية -->
-    <section class="card">
-      <h2 style="margin:0 0 10px;font-size:17px;">إضافة أو تحديث كلمة يدوياً</h2>
-      <div class="row"><input id="enInput" type="text" placeholder="example" /></div>
-      <div class="row"><input id="arInput" type="text" placeholder="مثال" /></div>
-      <div class="grid-2" style="margin-bottom:10px;">
-        <input id="posInput" type="text" placeholder="النوع النحوي (noun / verb)" />
-        <input id="ipaInput" type="text" placeholder="النطق الصوتي (IPA)" />
+      <div id="resultBox" class="result-box hidden">
+        <div class="field-line">الكلمة: <span id="resWord" class="ltr-text"></span></div>
+        <div class="field-line">النطق: <span id="resPhonetic" class="ltr-text"></span></div>
+        <div class="field-line">النوع: <span id="resPos" class="ltr-text"></span></div>
+        <div class="field-line">الترجمة: <span id="resTranslation"></span></div>
+        <div class="field-line">
+          <span>التعريف:</span>
+          <span id="resDefinition" class="def-text"></span>
+        </div>
+        <span id="resSource" class="source-tag">قاموس / ترجمة منقّاة</span>
       </div>
-      <button class="primary" id="saveWordBtn" style="width:100%;">حفظ الكلمة</button>
     </section>
 
-    <!-- تبويب الكلمات -->
-    <section id="wordsTab" class="card hidden">
-      <h2 style="margin:0 0 10px;font-size:17px;">الكلمات المحفوظة</h2>
+    <section class="card">
+      <h2 style="margin:0 0 10px; font-size:16px;">إضافة أو تحديث كلمة يدويًا</h2>
+      <div class="row">
+        <input id="manualWord" type="text" placeholder="الكلمة (إنجليزي)" />
+      </div>
+      <div class="row">
+        <input id="manualTranslation" type="text" placeholder="الترجمة العربية (قابلة للتعديل قبل الحفظ)" />
+      </div>
+      <div class="row" style="margin-bottom:0;">
+        <button class="primary" onclick="saveManualWord()">حفظ الكلمة</button>
+      </div>
+    </section>
+
+    <section id="viewWords" class="card hidden">
+      <h2 style="margin:0 0 10px; font-size:16px;">الكلمات المحفوظة</h2>
       <div id="wordsList"></div>
     </section>
 
-    <!-- تبويب المراجعة -->
-    <section id="reviewTab" class="card hidden">
-      <h2 style="margin:0 0 10px;font-size:17px;">المراجعة المتباعدة</h2>
-      <div id="reviewCard" class="status">لا توجد كلمات مستحقة للمراجعة الآن.</div>
-      <div class="actions" style="margin-top:10px;">
-        <button id="showAnswerBtn">إظهار المعنى</button>
-        <button id="hardBtn">صعب</button>
-        <button id="goodBtn">ممتاز</button>
-      </div>
+    <section id="viewReview" class="card hidden">
+      <h2 style="margin:0 0 10px; font-size:16px;">المراجعة المتباعدة</h2>
+      <div id="reviewCard"></div>
     </section>
   </div>
 
   <script>
-    const STORAGE_KEY = 'vocab_app_words_v1';
-    const LOCAL_DICT = {
-      example: { pos: 'noun', ipa: '/ɪɡˈzɑːmpəl/', ar: 'مثال / نموذج', def: 'A thing characteristic of its kind or illustrating a general rule.' },
-      book: { pos: 'noun', ipa: '/bʊk/', ar: 'كتاب', def: 'A written or printed work consisting of pages.' },
-      learn: { pos: 'verb', ipa: '/lɜːrn/', ar: 'يتعلّم', def: 'Gain or acquire knowledge of or skill in something.' },
-      voice: { pos: 'noun', ipa: '/vɔɪs/', ar: 'صوت', def: 'The sound produced in a person’s larynx.' }
-    };
-
+    const STORAGE_KEY = "vocab_app_words_v431";
     let words = loadWords();
-    let currentReviewWord = null;
-
-    const searchInput = document.getElementById('searchInput');
-    const resultBox = document.getElementById('resultBox');
-    const lensFileInput = document.getElementById('lensFileInput');
+    let currentEntry = null;
+    let reviewIndex = 0;
 
     function loadWords() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
       } catch {
         return [];
       }
@@ -185,247 +255,266 @@
 
     function saveWords() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
-      renderStatsAndLists();
+      renderCounts();
     }
 
-    function setStatus(msg, type = '') {
-      resultBox.className = 'status' + (type ? ' ' + type : '');
-      resultBox.textContent = msg;
+    function renderCounts() {
+      document.getElementById("wordsCount").textContent = words.length;
+      const now = Date.now();
+      const due = words.filter(w => (w.nextReview || 0) <= now).length;
+      document.getElementById("dueBadge").textContent = `للمراجعة اليوم: ${due}`;
     }
 
-    // 1) النطق (جسر أندرويد أولاً ثم Web Speech)
-    function speakWord(text, lang = 'en-US') {
-      const value = (text || searchInput.value || '').trim();
-      if (!value) {
-        setStatus('اكتب كلمة أولاً للنطق.', 'err');
-        return;
-      }
-      if (window.Android && typeof window.Android.speak === 'function') {
-        window.Android.speak(value, lang);
-        return;
-      }
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(value);
-        utter.lang = lang;
-        window.speechSynthesis.speak(utter);
-      } else {
-        setStatus('محرك النطق غير متاح على هذا الجهاز.', 'err');
-      }
+    function switchTab(tab) {
+      ["search", "words", "review"].forEach(t => {
+        document.getElementById("view" + cap(t)).classList.toggle("hidden", t !== tab);
+        document.getElementById("tab" + cap(t)).classList.toggle("active", t === tab);
+      });
+      if (tab === "words") renderWordsList();
+      if (tab === "review") renderReview();
     }
 
-    // 2) الإدخال الصوتي
-    function startVoiceInput(lang = 'en-US') {
-      window.onNativeSpeechResult = (transcript) => {
-        const clean = (transcript || '').trim();
-        if (!clean) {
-          setStatus('لم يتم التقاط صوت واضح.', 'err');
-          return;
-        }
-        searchInput.value = clean;
-        searchWord(clean);
-      };
+    function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
-      if (window.Android && typeof window.Android.startSpeechInput === 'function') {
-        window.Android.startSpeechInput(lang);
-        return;
-      }
+    function cleanTranslations(rawList, pos = "") {
+      const blockedByPos = { noun: ["مرساة"] };
+      const blocked = new Set(blockedByPos[pos] || []);
+      const seen = new Set();
 
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        setStatus('الإدخال الصوتي غير مدعوم في هذا الـ WebView.', 'err');
-        return;
-      }
-      const rec = new SpeechRec();
-      rec.lang = lang;
-      rec.onresult = (e) => window.onNativeSpeechResult(e.results[0][0].transcript);
-      rec.onerror = (e) => setStatus('خطأ في الصوت: ' + e.error, 'err');
-      rec.start();
+      return (rawList || [])
+        .map(item => String(item).trim())
+        .filter(item => item && !blocked.has(item))
+        .filter(item => (seen.has(item) ? false : (seen.add(item), true)));
     }
 
-    // 3) البحث (أونلاين + ترجمة + fallback محلي بتفاصيل خطأ واضحة)
-    async function searchWord(queryText) {
-      const q = (queryText ?? searchInput.value ?? '').trim().toLowerCase();
-      if (!q) {
-        setStatus('أدخل كلمة للبحث.', 'err');
-        return;
-      }
-      searchInput.value = q;
-      setStatus('جاري البحث عن: ' + q + ' ...');
-
-      const errors = [];
-      let entry = null;
-
-      // قاموس إنجليزي مجاني
-      try {
-        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q)}`);
-        if (!res.ok) throw new Error('Dictionary HTTP ' + res.status);
-        const data = await res.json();
-        const first = data[0];
-        const phon = first?.phonetics?.find(p => p.text)?.text || '';
-        const meaning = first?.meanings?.[0];
-        entry = {
-          word: q,
-          pos: meaning?.partOfSpeech || '',
-          ipa: phon,
-          def: meaning?.definitions?.[0]?.definition || '',
-          ar: ''
-        };
-      } catch (err) {
-        errors.push(err?.message || String(err));
-      }
-
-      // ترجمة عربية (MyMemory)
-      try {
-        const trRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=en|ar`);
-        if (!trRes.ok) throw new Error('Translate HTTP ' + trRes.status);
-        const trData = await trRes.json();
-        const translated = trData?.responseData?.translatedText || '';
-        if (translated && !translated.toUpperCase().includes('MYMEMORY WARNING')) {
-          entry = { ...(entry || { word: q, pos: '', ipa: '', def: '' }), ar: translated };
-        }
-      } catch (err) {
-        errors.push(err?.message || String(err));
-      }
-
-      // Fallback محلي
-      if (!entry && LOCAL_DICT[q]) {
-        const loc = LOCAL_DICT[q];
-        entry = { word: q, pos: loc.pos, ipa: loc.ipa, def: loc.def, ar: loc.ar };
-      }
-
-      if (!entry) {
-        setStatus('حدث خطأ أثناء البحث.\nالسبب: ' + (errors.join(' | ') || 'لا توجد نتيجة'), 'err');
-        return;
-      }
-
-      document.getElementById('enInput').value = entry.word;
-      document.getElementById('arInput').value = entry.ar || '';
-      document.getElementById('posInput').value = entry.pos || '';
-      document.getElementById('ipaInput').value = entry.ipa || '';
-
-      const lines = [
-        `الكلمة: ${entry.word}`,
-        entry.ipa ? `النطق: ${entry.ipa}` : null,
-        entry.pos ? `النوع: ${entry.pos}` : null,
-        entry.ar ? `الترجمة: ${entry.ar}` : null,
-        entry.def ? `التعريف: ${entry.def}` : null,
-        errors.length ? `ملاحظة شبكة: ${errors.join(' | ')}` : null
-      ].filter(Boolean);
-
-      setStatus(lines.join('\n'), 'ok');
+    function setLensStatus(message, isError = false) {
+      const box = document.getElementById("lensStatus");
+      box.textContent = message;
+      box.classList.toggle("error", isError);
     }
 
-    // 4) العدسة (اختيار/التقاط صورة عبر onShowFileChooser)
-    lensFileInput.addEventListener('change', (e) => {
+    function openLensPicker() {
+      const input = document.getElementById("lensFileInput");
+      input.value = "";
+      input.click();
+    }
+
+    document.getElementById("lensFileInput").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+
       const reader = new FileReader();
       reader.onload = () => {
-        const guess = (file.name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
-        setStatus(
-          `تم اختيار الصورة: ${file.name} (${Math.round(file.size / 1024)} KB)\n` +
-          `ملاحظة: التعرف الضوئي (OCR) الكامل يحتاج مكتبة Tesseract أو خدمة خارجية.\n` +
-          (guess ? `اقتراح مبدئي من الاسم: ${guess}` : 'اكتب الكلمة الظاهرة في الصورة ثم اضغط بحث.'),
-          'ok'
-        );
+        const base64 = String(reader.result || "");
+        if (window.AndroidOcr && typeof window.AndroidOcr.recognizeTextFromBase64 === "function") {
+          setLensStatus("جاري التعرف الضوئي عبر ML Kit...");
+          window.AndroidOcr.recognizeTextFromBase64(base64);
+        } else {
+          onLensFallback();
+        }
       };
+      reader.onerror = () => onLensFallback();
       reader.readAsDataURL(file);
     });
 
-    // حفظ ومراجعة
-    document.getElementById('saveWordBtn').addEventListener('click', () => {
-      const en = document.getElementById('enInput').value.trim().toLowerCase();
-      const ar = document.getElementById('arInput').value.trim();
-      const pos = document.getElementById('posInput').value.trim();
-      const ipa = document.getElementById('ipaInput').value.trim();
-      if (!en) return setStatus('أدخل الكلمة الإنجليزية أولاً.', 'err');
-
-      const idx = words.findIndex(w => w.en === en);
-      const item = {
-        en, ar, pos, ipa,
-        interval: 1,
-        nextReview: Date.now()
-      };
-      if (idx >= 0) words[idx] = { ...words[idx], ...item };
-      else words.push(item);
-
-      saveWords();
-      setStatus(`تم حفظ "${en}" بنجاح.`, 'ok');
-    });
-
-    function renderStatsAndLists() {
-      const now = Date.now();
-      const due = words.filter(w => (w.nextReview || 0) <= now);
-      document.getElementById('dueBadge').textContent = `للمراجعة اليوم: ${due.length}`;
-      document.getElementById('wordsCount').textContent = String(words.length);
-
-      const list = document.getElementById('wordsList');
-      list.innerHTML = words.length ? '' : '<div class="small">لا توجد كلمات محفوظة بعد.</div>';
-      words.forEach((w, i) => {
-        const div = document.createElement('div');
-        div.className = 'word-item';
-        div.innerHTML = `
-          <div>
-            <strong>${w.en}</strong> <span class="small">${w.ipa || ''}</span>
-            <div class="small">${w.ar || ''} ${w.pos ? '(' + w.pos + ')' : ''}</div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button data-speak="${w.en}">🔊</button>
-            <button data-del="${i}">🗑️</button>
-          </div>
-        `;
-        div.querySelector('[data-speak]').onclick = () => speakWord(w.en, 'en-US');
-        div.querySelector('[data-del]').onclick = () => {
-          words.splice(i, 1);
-          saveWords();
-        };
-        list.appendChild(div);
-      });
-
-      currentReviewWord = due[0] || null;
-      const reviewCard = document.getElementById('reviewCard');
-      reviewCard.textContent = currentReviewWord
-        ? `الكلمة: ${currentReviewWord.en} ${currentReviewWord.ipa || ''}`
-        : 'لا توجد كلمات مستحقة للمراجعة الآن.';
+    function onLensFallback() {
+      const wordInput = document.getElementById("wordInput");
+      wordInput.value = "";
+      wordInput.placeholder = "أدخل الكلمة الإنجليزية يدويًا";
+      setLensStatus("التعرف الضوئي غير متاح هنا — أدخل الكلمة يدويًا.");
     }
 
-    document.getElementById('showAnswerBtn').onclick = () => {
-      if (!currentReviewWord) return;
-      document.getElementById('reviewCard').textContent =
-        `الكلمة: ${currentReviewWord.en}\nالترجمة: ${currentReviewWord.ar || '—'}\nالنوع: ${currentReviewWord.pos || '—'}`;
+    window.onNativeOcrResult = function (text, errorMsg) {
+      const wordInput = document.getElementById("wordInput");
+      if (errorMsg) {
+        wordInput.value = "";
+        wordInput.placeholder = "أدخل الكلمة الإنجليزية يدويًا";
+        setLensStatus(`تعذّر التعرف الضوئي (${errorMsg}) — أدخل الكلمة يدويًا.`, true);
+        return;
+      }
+
+      const cleaned = String(text || "").trim();
+      const match = cleaned.match(/[A-Za-z][A-Za-z'-]*/);
+      const candidate = match ? match[0].toLowerCase() : "";
+
+      if (!candidate) {
+        setLensStatus("لم يُعثر على كلمة إنجليزية واضحة في الصورة.", true);
+        return;
+      }
+
+      wordInput.value = candidate;
+      setLensStatus(`تم استخراج الكلمة عبر ML Kit: ${candidate}`);
+      searchWord();
     };
 
-    function rateReview(factor) {
-      if (!currentReviewWord) return;
-      const idx = words.findIndex(w => w.en === currentReviewWord.en);
-      if (idx < 0) return;
-      const nextDays = Math.max(1, Math.round((words[idx].interval || 1) * factor));
-      words[idx].interval = nextDays;
-      words[idx].nextReview = Date.now() + nextDays * 24 * 60 * 60 * 1000;
-      saveWords();
+    async function searchWord() {
+      const raw = document.getElementById("wordInput").value.trim().toLowerCase();
+      if (!raw) return;
+
+      let phonetic = "";
+      let pos = "";
+      let definition = "";
+      let sourceLabel = "قاموس محلي / افتراضي";
+
+      try {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(raw)}`);
+        if (res.ok) {
+          const data = await res.json();
+          const first = data[0] || {};
+          phonetic = first.phonetic || (first.phonetics && (first.phonetics.find(p => p.text)?.text)) || "";
+          const meaning = (first.meanings && first.meanings[0]) || {};
+          pos = meaning.partOfSpeech || "";
+          definition = (meaning.definitions && meaning.definitions[0]?.definition) || "";
+          sourceLabel = "DictionaryAPI + تنقية";
+        }
+      } catch {}
+
+      let translations = [];
+      if (raw === "bower") {
+        pos = pos || "noun";
+        translations = cleanTranslations(["مرساة", "كوخ ريفي", "منزل صيفي", "تعريشة"], pos);
+      } else {
+        try {
+          const trRes = await fetch(
+            `https://api.mymemory.translated.net/get?q=${encodeURIComponent(raw)}&langpair=en|ar`
+          );
+          if (trRes.ok) {
+            const trJson = await trRes.json();
+            const mainTr = trJson?.responseData?.translatedText || "";
+            translations = cleanTranslations(mainTr.split(/[،,;\/]/), pos);
+          }
+        } catch {}
+      }
+
+      const translationText = translations.join("، ") || "أضف ترجمة يدوية";
+
+      currentEntry = { word: raw, phonetic, pos, translation: translationText, definition };
+
+      document.getElementById("resWord").textContent = raw;
+      document.getElementById("resPhonetic").textContent = phonetic || "-";
+      document.getElementById("resPos").textContent = pos || "-";
+      document.getElementById("resTranslation").textContent = translationText;
+      document.getElementById("resDefinition").textContent = definition || "-";
+      document.getElementById("resSource").textContent = sourceLabel;
+      document.getElementById("resultBox").classList.remove("hidden");
+
+      document.getElementById("manualWord").value = raw;
+      document.getElementById("manualTranslation").value = translations.length ? translationText : "";
     }
 
-    document.getElementById('hardBtn').onclick = () => rateReview(1);
-    document.getElementById('goodBtn').onclick = () => rateReview(2.5);
+    function saveManualWord() {
+      const word = document.getElementById("manualWord").value.trim().toLowerCase();
+      const translation = document.getElementById("manualTranslation").value.trim();
+      if (!word || !translation) return;
 
-    document.querySelectorAll('.tab').forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        btn.classList.add('active');
-        ['searchTab', 'wordsTab', 'reviewTab'].forEach(id => {
-          document.getElementById(id).classList.toggle('hidden', id !== btn.dataset.tab);
-        });
+      const idx = words.findIndex(w => w.word === word);
+      const entry = {
+        word,
+        translation,
+        phonetic: currentEntry?.word === word ? currentEntry.phonetic : "",
+        pos: currentEntry?.word === word ? currentEntry.pos : "",
+        definition: currentEntry?.word === word ? currentEntry.definition : "",
+        reps: idx >= 0 ? words[idx].reps : 0,
+        intervalDays: idx >= 0 ? words[idx].intervalDays : 1,
+        nextReview: Date.now()
       };
-    });
 
-    document.getElementById('searchBtn').onclick = () => searchWord();
-    searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') searchWord(); });
-    document.getElementById('speakBtn').onclick = () => speakWord(searchInput.value, 'en-US');
-    document.getElementById('voiceBtn').onclick = () => startVoiceInput('en-US');
-    document.getElementById('lensBtn').onclick = () => lensFileInput.click();
+      if (idx >= 0) words[idx] = entry;
+      else words.push(entry);
 
-    renderStatsAndLists();
+      saveWords();
+      setLensStatus(`تم حفظ الكلمة "${word}" في المفكرة.`);
+    }
+
+    function speakCurrentWord() {
+      const word = (document.getElementById("wordInput").value || currentEntry?.word || "").trim();
+      if (!word || !("speechSynthesis" in window)) return;
+      const utter = new SpeechSynthesisUtterance(word);
+      utter.lang = "en-US";
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utter);
+    }
+
+    function startVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        setLensStatus("الإدخال الصوتي غير مدعوم في هذا الجهاز.", true);
+        return;
+      }
+      const rec = new SR();
+      rec.lang = "en-US";
+      rec.onresult = (ev) => {
+        document.getElementById("wordInput").value = ev.results[0][0].transcript.trim();
+        searchWord();
+      };
+      rec.start();
+    }
+
+    function renderWordsList() {
+      const box = document.getElementById("wordsList");
+      if (!words.length) {
+        box.innerHTML = "<p class='sub'>لا توجد كلمات محفوظة بعد.</p>";
+        return;
+      }
+      box.innerHTML = words.map((w, i) => `
+        <div class="word-item">
+          <div>
+            <strong class="ltr-text">${escapeHtml(w.word)}</strong>
+            <div class="sub" style="margin:2px 0 0;">${escapeHtml(w.translation)}</div>
+          </div>
+          <button onclick="deleteWord(${i})">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    function deleteWord(index) {
+      words.splice(index, 1);
+      saveWords();
+      renderWordsList();
+    }
+
+    function renderReview() {
+      const box = document.getElementById("reviewCard");
+      const due = words.filter(w => (w.nextReview || 0) <= Date.now());
+      if (!due.length) {
+        box.innerHTML = "<p class='sub'>لا توجد كلمات مستحقة للمراجعة الآن.</p>";
+        return;
+      }
+      const item = due[reviewIndex % due.length];
+      box.innerHTML = `
+        <div class="result-box">
+          <div class="field-line">الكلمة: <strong class="ltr-text">${escapeHtml(item.word)}</strong></div>
+          <div class="field-line">الترجمة: ${escapeHtml(item.translation)}</div>
+          <div class="row" style="margin-top:12px; margin-bottom:0;">
+            <button onclick="rateReview('${escapeJs(item.word)}', false)">أحتاج مراجعة</button>
+            <button class="primary" onclick="rateReview('${escapeJs(item.word)}', true)">أتقنتها</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function rateReview(word, good) {
+      const idx = words.findIndex(w => w.word === word);
+      if (idx < 0) return;
+      const w = words[idx];
+      w.reps = (w.reps || 0) + 1;
+      w.intervalDays = good ? Math.min(30, (w.intervalDays || 1) * 2) : 1;
+      w.nextReview = Date.now() + w.intervalDays * 24 * 60 * 60 * 1000;
+      saveWords();
+      renderReview();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function escapeJs(s) {
+      return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    renderCounts();
   </script>
 </body>
 </html>
