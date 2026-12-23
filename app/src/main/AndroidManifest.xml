@@ -1,38 +1,306 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+package com.example.vocabapp
 
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.CAMERA" />
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Bundle
+import android.speech.RecognizerIntent
+import android.util.Base64
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.TextRecognizer
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import org.json.JSONObject
+import java.io.File
+import java.util.Locale
 
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+class MainActivity : AppCompatActivity() {
 
-    <application
-        android:allowBackup="true"
-        android:label="VocabApp"
-        android:supportsRtl="true"
-        android:theme="@style/Theme.AppCompat.Light.NoActionBar"
-        android:usesCleartextTraffic="true">
+    private lateinit var webView: WebView
+    private var ocrBridge: OcrBridge? = null
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var cameraImageUri: Uri? = null
 
-        <activity
-            android:name=".MainActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+    private val fileChooserLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val callback = filePathCallback
+            filePathCallback = null
+            if (callback == null) return@registerForActivityResult
 
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
-    </application>
+            if (result.resultCode != Activity.RESULT_OK) {
+                callback.onReceiveValue(null)
+                return@registerForActivityResult
+            }
 
-</manifest>
+            val data = result.data
+            val clipData = data?.clipData
+            val uris = mutableListOf<Uri>()
+
+            if (clipData != null && clipData.itemCount > 0) {
+                for (i in 0 until clipData.itemCount) {
+                    uris.add(clipData.getItemAt(i).uri)
+                }
+            } else if (data?.data != null) {
+                uris.add(data.data!!)
+            } else {
+                cameraImageUri?.let { uris.add(it) }
+            }
+
+            callback.onReceiveValue(if (uris.isEmpty()) null else uris.toTypedArray())
+        }
+
+    private val cameraPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                launchFileChooserWithCamera()
+            } else {
+                filePathCallback?.onReceiveValue(null)
+                filePathCallback = null
+            }
+        }
+
+    private val speechLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode != Activity.RESULT_OK) {
+                sendSpeechResult("", "speech_cancelled")
+                return@registerForActivityResult
+            }
+            val matches = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            val text = matches?.firstOrNull().orEmpty()
+            if (text.isBlank()) {
+                sendSpeechResult("", "no_speech_match")
+            } else {
+                sendSpeechResult(text, null)
+            }
+        }
+
+    private val audioPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                launchSpeechRecognizer()
+            } else {
+                sendSpeechResult("", "audio_permission_denied")
+            }
+        }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        webView = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = true
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: WebResourceRequest?
+                ): Boolean = false
+            }
+
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    webView: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    this@MainActivity.filePathCallback?.onReceiveValue(null)
+                    this@MainActivity.filePathCallback = filePathCallback
+
+                    val hasCamera = ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.CAMERA
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                    if (hasCamera) {
+                        launchFileChooserWithCamera()
+                    } else {
+                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                    }
+                    return true
+                }
+            }
+
+            val bridge = OcrBridge(this@MainActivity, this)
+            ocrBridge = bridge
+            addJavascriptInterface(bridge, "AndroidOcr")
+            addJavascriptInterface(SpeechBridge(), "AndroidSpeech")
+
+            loadUrl("file:///android_asset/vocab_app.html")
+        }
+
+        setContentView(webView)
+    }
+
+    private fun launchFileChooserWithCamera() {
+        val imagesDir = File(cacheDir, "images").apply { mkdirs() }
+        val photoFile = File(imagesDir, "lens_${System.currentTimeMillis()}.jpg")
+        val uri = FileProvider.getUriForFile(
+            this,
+            "${applicationContext.packageName}.fileprovider",
+            photoFile
+        )
+        cameraImageUri = uri
+
+        val cameraIntent = Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).apply {
+            putExtra(android.provider.MediaStore.EXTRA_OUTPUT, uri)
+            addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+
+        val galleryIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            type = "image/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+
+        val chooser = Intent.createChooser(galleryIntent, "اختر صورة أو التقطها").apply {
+            putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cameraIntent))
+        }
+
+        try {
+            fileChooserLauncher.launch(chooser)
+        } catch (_: Exception) {
+            filePathCallback?.onReceiveValue(null)
+            filePathCallback = null
+        }
+    }
+
+    fun startSpeechRecognition() {
+        val hasAudio = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.RECORD_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (hasAudio) {
+            launchSpeechRecognizer()
+        } else {
+            audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    private fun launchSpeechRecognizer() {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.US.toLanguageTag())
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "انطق الكلمة الإنجليزية")
+        }
+
+        try {
+            speechLauncher.launch(intent)
+        } catch (e: Exception) {
+            sendSpeechResult("", e.message ?: "speech_unavailable")
+        }
+    }
+
+    private fun sendSpeechResult(text: String, error: String?) {
+        val escapedText = JSONObject.quote(text)
+        val escapedError = if (error == null) "null" else JSONObject.quote(error)
+        runOnUiThread {
+            webView.evaluateJavascript(
+                "window.onNativeSpeechResult($escapedText, $escapedError);",
+                null
+            )
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (::webView.isInitialized && webView.canGoBack()) {
+            webView.goBack()
+        } else {
+            @Suppress("DEPRECATION")
+            super.onBackPressed()
+        }
+    }
+
+    override fun onDestroy() {
+        filePathCallback?.onReceiveValue(null)
+        filePathCallback = null
+        ocrBridge?.close()
+        ocrBridge = null
+        if (::webView.isInitialized) {
+            webView.removeJavascriptInterface("AndroidOcr")
+            webView.removeJavascriptInterface("AndroidSpeech")
+            webView.destroy()
+        }
+        super.onDestroy()
+    }
+
+    inner class SpeechBridge {
+        @JavascriptInterface
+        fun startSpeech() {
+            runOnUiThread { startSpeechRecognition() }
+        }
+    }
+
+    class OcrBridge(
+        private val activity: MainActivity,
+        private val webView: WebView
+    ) {
+        private val recognizer: TextRecognizer by lazy {
+            TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        }
+
+        @JavascriptInterface
+        fun recognizeTextFromBase64(base64Data: String) {
+            val pureBase64 = base64Data.substringAfter(",", base64Data).trim()
+            if (pureBase64.isEmpty()) {
+                sendResult("", "empty_image")
+                return
+            }
+
+            val bytes = try {
+                Base64.decode(pureBase64, Base64.DEFAULT)
+            } catch (e: Exception) {
+                sendResult("", e.message ?: "decode_error")
+                return
+            }
+
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            if (bitmap == null) {
+                sendResult("", "invalid_bitmap")
+                return
+            }
+
+            val image = InputImage.fromBitmap(bitmap, 0)
+            recognizer.process(image)
+                .addOnSuccessListener { visionText ->
+                    sendResult(visionText.text, null)
+                }
+                .addOnFailureListener { e ->
+                    sendResult("", e.message ?: "ocr_failed")
+                }
+        }
+
+        fun close() {
+            recognizer.close()
+        }
+
+        private fun sendResult(text: String, error: String?) {
+            val escapedText = JSONObject.quote(text)
+            val escapedError = if (error == null) "null" else JSONObject.quote(error)
+            activity.runOnUiThread {
+                webView.evaluateJavascript(
+                    "window.onNativeOcrResult($escapedText, $escapedError);",
+                    null
+                )
+            }
+        }
+    }
+}
