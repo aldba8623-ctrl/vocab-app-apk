@@ -177,7 +177,7 @@
   <div class="wrap">
     <section class="card">
       <h1>مفكرة الكلمات الإنجليزية</h1>
-      <p class="sub">الإصدار V4.3.1 • قاموس + ترجمة منقّاة + مراجعة متباعدة + نطق + عدسة ML Kit</p>
+      <p class="sub">الإصدار V4.3.1 • قاموس + ترجمة منقّاة + مراجعة متباعدة + نطق + عدسة ML Kit + صوت</p>
       <span class="badge" id="dueBadge">للمراجعة اليوم: 0</span>
     </section>
 
@@ -200,7 +200,7 @@
       </div>
 
       <input id="lensFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
-      <div id="lensStatus" class="status">جاهز للتعرف الضوئي عبر ML Kit.</div>
+      <div id="lensStatus" class="status">جاهز للتعرف الضوئي عبر ML Kit والصوت.</div>
 
       <div id="resultBox" class="result-box hidden">
         <div class="field-line">الكلمة: <span id="resWord" class="ltr-text"></span></div>
@@ -347,6 +347,68 @@
       searchWord();
     };
 
+    function startVoiceInput() {
+      if (window.AndroidSpeech && typeof window.AndroidSpeech.startSpeech === "function") {
+        setLensStatus("جاري الاستماع عبر ميكروفون أندرويد...");
+        try {
+          window.AndroidSpeech.startSpeech();
+        } catch (e) {
+          setLensStatus(`تعذّر تشغيل الميكروفون (${e?.message || "bridge_error"}).`, true);
+        }
+        return;
+      }
+
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        setLensStatus("الإدخال الصوتي غير مدعوم في هذا الجهاز.", true);
+        return;
+      }
+
+      const rec = new SR();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      rec.onresult = (ev) => {
+        const raw = ev.results?.[0]?.[0]?.transcript || "";
+        const cleaned = raw.trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+        if (!cleaned) {
+          setLensStatus("لم يُلتقط صوت واضح.", true);
+          return;
+        }
+        document.getElementById("wordInput").value = cleaned;
+        setLensStatus(`تم التعرف صوتيًا: ${cleaned}`);
+        searchWord();
+      };
+
+      rec.onerror = (ev) => {
+        setLensStatus(`تعذّر الإدخال الصوتي (${ev?.error || "speech_error"}).`, true);
+      };
+
+      rec.start();
+    }
+
+    window.onNativeSpeechResult = function (text, errorMsg) {
+      if (errorMsg) {
+        setLensStatus(`تعذّر الإدخال الصوتي (${errorMsg}).`, true);
+        return;
+      }
+
+      const cleaned = String(text || "")
+        .trim()
+        .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+
+      if (!cleaned) {
+        setLensStatus("لم يُلتقط صوت واضح.", true);
+        return;
+      }
+
+      const input = document.getElementById("wordInput");
+      input.value = cleaned;
+      setLensStatus(`تم التعرف صوتيًا: ${cleaned}`);
+      searchWord();
+    };
+
     async function searchWord() {
       const raw = document.getElementById("wordInput").value.trim().toLowerCase();
       if (!raw) return;
@@ -433,21 +495,6 @@
       utter.lang = "en-US";
       speechSynthesis.cancel();
       speechSynthesis.speak(utter);
-    }
-
-    function startVoiceInput() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        setLensStatus("الإدخال الصوتي غير مدعوم في هذا الجهاز.", true);
-        return;
-      }
-      const rec = new SR();
-      rec.lang = "en-US";
-      rec.onresult = (ev) => {
-        document.getElementById("wordInput").value = ev.results[0][0].transcript.trim();
-        searchWord();
-      };
-      rec.start();
     }
 
     function renderWordsList() {
