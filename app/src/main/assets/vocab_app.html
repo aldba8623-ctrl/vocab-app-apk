@@ -351,7 +351,7 @@
       if (window.AndroidSpeech && typeof window.AndroidSpeech.startSpeech === "function") {
         setLensStatus("جاري الاستماع عبر ميكروفون أندرويد...");
         try {
-          window.AndroidSpeech.startSpeech();
+          window.AndroidSpeech.startSpeech("en-US");
         } catch (e) {
           setLensStatus(`تعذّر تشغيل الميكروفون (${e?.message || "bridge_error"}).`, true);
         }
