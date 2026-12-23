@@ -44,7 +44,7 @@ class MainActivity : AppCompatActivity() {
             ocrBridge = bridge
             addJavascriptInterface(bridge, "AndroidOcr")
 
-            loadUrl("file:///android_asset/index.html")
+            loadUrl("file:///android_asset/vocab_app.html")
         }
 
         setContentView(webView)
