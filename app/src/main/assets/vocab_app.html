@@ -140,12 +140,20 @@
       display: inline-block;
     }
 
+    .def-ar {
+      display: block;
+      margin-top: 4px;
+      color: #e2e8f0;
+    }
+
     .def-text {
       display: block;
       direction: ltr;
       unicode-bidi: isolate;
       text-align: left;
       margin-top: 4px;
+      color: var(--muted);
+      font-size: 14px;
     }
 
     .source-tag {
@@ -205,13 +213,14 @@
       <div id="resultBox" class="result-box hidden">
         <div class="field-line">الكلمة: <span id="resWord" class="ltr-text"></span></div>
         <div class="field-line">النطق: <span id="resPhonetic" class="ltr-text"></span></div>
-        <div class="field-line">النوع: <span id="resPos" class="ltr-text"></span></div>
+        <div class="field-line">النوع: <span id="resPos"></span></div>
         <div class="field-line">الترجمة: <span id="resTranslation"></span></div>
         <div class="field-line">
           <span>التعريف:</span>
-          <span id="resDefinition" class="def-text"></span>
+          <span id="resDefinitionAr" class="def-ar">-</span>
+          <span id="resDefinition" class="def-text">-</span>
         </div>
-        <span id="resSource" class="source-tag">قاموس / ترجمة منقّاة</span>
+        <span id="resSource" class="source-tag">قاموس إنجليزي + تنقية</span>
       </div>
     </section>
 
@@ -241,6 +250,20 @@
 
   <script>
     const STORAGE_KEY = "vocab_app_words_v431";
+    const POS_AR = {
+      noun: "اسم",
+      verb: "فعل",
+      adjective: "صفة",
+      adverb: "ظرف / حال",
+      pronoun: "ضمير",
+      preposition: "حرف جر",
+      conjunction: "أداة ربط",
+      interjection: "تعجب",
+      determiner: "محدد",
+      article: "أداة تعريف",
+      numeral: "عدد"
+    };
+
     let words = loadWords();
     let currentEntry = null;
     let reviewIndex = 0;
@@ -276,6 +299,12 @@
 
     function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
+    function localizePos(pos) {
+      const key = String(pos || "").trim().toLowerCase();
+      if (!key) return "-";
+      return POS_AR[key] || key;
+    }
+
     function cleanTranslations(rawList, pos = "", sourceWord = "") {
       const blockedByPos = { noun: ["مرساة"] };
       const blocked = new Set(blockedByPos[pos] || []);
@@ -287,6 +316,23 @@
         .filter(item => item && !blocked.has(item))
         .filter(item => !normalizedSource || item.toLowerCase() !== normalizedSource)
         .filter(item => (seen.has(item) ? false : (seen.add(item), true)));
+    }
+
+    async function translateTextEnToAr(text) {
+      const q = String(text || "").trim();
+      if (!q) return "";
+      try {
+        const res = await fetch(
+          `https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=en|ar`
+        );
+        if (!res.ok) return "";
+        const json = await res.json();
+        const tr = String(json?.responseData?.translatedText || "").trim();
+        if (!tr || tr.toLowerCase() === q.toLowerCase()) return "";
+        return tr;
+      } catch {
+        return "";
+      }
     }
 
     function setLensStatus(message, isError = false) {
@@ -418,7 +464,7 @@
       let phonetic = "";
       let pos = "";
       let definition = "";
-      let sourceLabel = "قاموس محلي / افتراضي";
+      let sourceLabel = "قاموس محلي / تنقية";
 
       try {
         const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(raw)}`);
@@ -429,7 +475,7 @@
           const meaning = (first.meanings && first.meanings[0]) || {};
           pos = meaning.partOfSpeech || "";
           definition = (meaning.definitions && meaning.definitions[0]?.definition) || "";
-          sourceLabel = "DictionaryAPI + تنقية";
+          sourceLabel = "قاموس إنجليزي + تنقية";
         }
       } catch {}
 
@@ -438,26 +484,34 @@
         pos = pos || "noun";
         translations = cleanTranslations(["مرساة", "كوخ ريفي", "منزل صيفي", "تعريشة"], pos, raw);
       } else {
-        try {
-          const trRes = await fetch(
-            `https://api.mymemory.translated.net/get?q=${encodeURIComponent(raw)}&langpair=en|ar`
-          );
-          if (trRes.ok) {
-            const trJson = await trRes.json();
-            const mainTr = trJson?.responseData?.translatedText || "";
-            translations = cleanTranslations(mainTr.split(/[،,;\/]/), pos, raw);
-          }
-        } catch {}
+        const mainTr = await translateTextEnToAr(raw);
+        if (mainTr) {
+          translations = cleanTranslations(mainTr.split(/[،,;\/]/), pos, raw);
+        }
       }
 
-      const translationText = translations.join("، ") || "أضف ترجمة يدوية";
+      const definitionAr = definition
+        ? (await translateTextEnToAr(definition)) || "تعريب التعريف غير متاح حاليًا"
+        : "-";
 
-      currentEntry = { word: raw, phonetic, pos, translation: translationText, definition };
+      const translationText = translations.join("، ") || "أضف ترجمة يدوية";
+      const posAr = localizePos(pos);
+
+      currentEntry = {
+        word: raw,
+        phonetic,
+        pos,
+        posAr,
+        translation: translationText,
+        definition,
+        definitionAr
+      };
 
       document.getElementById("resWord").textContent = raw;
       document.getElementById("resPhonetic").textContent = phonetic || "-";
-      document.getElementById("resPos").textContent = pos || "-";
+      document.getElementById("resPos").textContent = posAr;
       document.getElementById("resTranslation").textContent = translationText;
+      document.getElementById("resDefinitionAr").textContent = definitionAr;
       document.getElementById("resDefinition").textContent = definition || "-";
       document.getElementById("resSource").textContent = sourceLabel;
       document.getElementById("resultBox").classList.remove("hidden");
@@ -477,7 +531,9 @@
         translation,
         phonetic: currentEntry?.word === word ? currentEntry.phonetic : "",
         pos: currentEntry?.word === word ? currentEntry.pos : "",
+        posAr: currentEntry?.word === word ? currentEntry.posAr : "",
         definition: currentEntry?.word === word ? currentEntry.definition : "",
+        definitionAr: currentEntry?.word === word ? currentEntry.definitionAr : "",
         reps: idx >= 0 ? words[idx].reps : 0,
         intervalDays: idx >= 0 ? words[idx].intervalDays : 1,
         nextReview: Date.now()
@@ -530,6 +586,7 @@
         <div class="word-item">
           <div>
             <strong class="ltr-text">${escapeHtml(w.word)}</strong>
+            ${w.posAr ? `<span class="badge" style="margin-right:6px;">${escapeHtml(w.posAr)}</span>` : ""}
             <div class="sub" style="margin:2px 0 0;">${escapeHtml(w.translation)}</div>
           </div>
           <button onclick="deleteWord(${i})">حذف</button>
@@ -554,7 +611,9 @@
       box.innerHTML = `
         <div class="result-box">
           <div class="field-line">الكلمة: <strong class="ltr-text">${escapeHtml(item.word)}</strong></div>
+          ${item.posAr ? `<div class="field-line">النوع: ${escapeHtml(item.posAr)}</div>` : ""}
           <div class="field-line">الترجمة: ${escapeHtml(item.translation)}</div>
+          ${item.definitionAr && item.definitionAr !== "-" ? `<div class="field-line">التعريف: ${escapeHtml(item.definitionAr)}</div>` : ""}
           <div class="row" style="margin-top:12px; margin-bottom:0;">
             <button onclick="rateReview('${escapeJs(item.word)}', false)">أحتاج مراجعة</button>
             <button class="primary" onclick="rateReview('${escapeJs(item.word)}', true)">أتقنتها</button>
