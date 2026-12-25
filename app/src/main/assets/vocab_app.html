@@ -276,14 +276,16 @@
 
     function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
-    function cleanTranslations(rawList, pos = "") {
+    function cleanTranslations(rawList, pos = "", sourceWord = "") {
       const blockedByPos = { noun: ["مرساة"] };
       const blocked = new Set(blockedByPos[pos] || []);
       const seen = new Set();
+      const normalizedSource = String(sourceWord || "").trim().toLowerCase();
 
       return (rawList || [])
         .map(item => String(item).trim())
         .filter(item => item && !blocked.has(item))
+        .filter(item => !normalizedSource || item.toLowerCase() !== normalizedSource)
         .filter(item => (seen.has(item) ? false : (seen.add(item), true)));
     }
 
@@ -434,7 +436,7 @@
       let translations = [];
       if (raw === "bower") {
         pos = pos || "noun";
-        translations = cleanTranslations(["مرساة", "كوخ ريفي", "منزل صيفي", "تعريشة"], pos);
+        translations = cleanTranslations(["مرساة", "كوخ ريفي", "منزل صيفي", "تعريشة"], pos, raw);
       } else {
         try {
           const trRes = await fetch(
@@ -443,7 +445,7 @@
           if (trRes.ok) {
             const trJson = await trRes.json();
             const mainTr = trJson?.responseData?.translatedText || "";
-            translations = cleanTranslations(mainTr.split(/[،,;\/]/), pos);
+            translations = cleanTranslations(mainTr.split(/[،,;\/]/), pos, raw);
           }
         } catch {}
       }
@@ -490,12 +492,33 @@
 
     function speakCurrentWord() {
       const word = (document.getElementById("wordInput").value || currentEntry?.word || "").trim();
-      if (!word || !("speechSynthesis" in window)) return;
-      const utter = new SpeechSynthesisUtterance(word);
-      utter.lang = "en-US";
-      speechSynthesis.cancel();
-      speechSynthesis.speak(utter);
+      if (!word) return;
+
+      if (window.AndroidTts && typeof window.AndroidTts.speak === "function") {
+        try {
+          window.AndroidTts.speak(word, "en-US");
+          setLensStatus(`جاري نطق: ${word}`);
+          return;
+        } catch (e) {
+          setLensStatus(`تعذّر النطق الأصلي (${e?.message || "tts_error"}).`, true);
+        }
+      }
+
+      if ("speechSynthesis" in window) {
+        const utter = new SpeechSynthesisUtterance(word);
+        utter.lang = "en-US";
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utter);
+      } else {
+        setLensStatus("محرك النطق غير متاح في هذا الجهاز.", true);
+      }
     }
+
+    window.onNativeTtsStatus = function (status, errorMsg) {
+      if (status === "error") {
+        setLensStatus(`تعذّر النطق الصوتي (${errorMsg || "tts_error"}).`, true);
+      }
+    };
 
     function renderWordsList() {
       const box = document.getElementById("wordsList");
