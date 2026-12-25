@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.speech.RecognizerIntent
+import android.speech.tts.TextToSpeech
 import android.util.Base64
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -35,6 +36,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var ocrBridge: OcrBridge? = null
     private var speechBridge: SpeechBridge? = null
+    private var ttsBridge: TtsBridge? = null
 
     private var pendingSpeechLang: String = "en-US"
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
@@ -171,6 +173,10 @@ class MainActivity : AppCompatActivity() {
             speechBridge = speech
             addJavascriptInterface(speech, "AndroidSpeech")
 
+            val tts = TtsBridge(this@MainActivity, this)
+            ttsBridge = tts
+            addJavascriptInterface(tts, "AndroidTts")
+
             loadUrl("file:///android_asset/vocab_app.html")
         }
 
@@ -306,14 +312,97 @@ class MainActivity : AppCompatActivity() {
         ocrBridge?.close()
         ocrBridge = null
         speechBridge = null
+        ttsBridge?.shutdown()
+        ttsBridge = null
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
         if (::webView.isInitialized) {
             webView.removeJavascriptInterface("AndroidOcr")
             webView.removeJavascriptInterface("AndroidSpeech")
+            webView.removeJavascriptInterface("AndroidTts")
             webView.destroy()
         }
         super.onDestroy()
+    }
+
+    class TtsBridge(
+        private val activity: MainActivity,
+        private val webView: WebView
+    ) : TextToSpeech.OnInitListener {
+
+        private var isReady = false
+        private var pendingText: String? = null
+        private var pendingLang: String = "en-US"
+
+        private val tts: TextToSpeech = TextToSpeech(activity.applicationContext, this)
+
+        override fun onInit(status: Int) {
+            if (status == TextToSpeech.SUCCESS) {
+                isReady = true
+                applyLocale(pendingLang)
+                pendingText?.let { text ->
+                    pendingText = null
+                    speakInternal(text, pendingLang)
+                }
+            } else {
+                isReady = false
+                sendStatus("error", "tts_init_failed")
+            }
+        }
+
+        private fun applyLocale(langTag: String) {
+            val locale = Locale.forLanguageTag(if (langTag.isBlank()) "en-US" else langTag.trim())
+            val res = tts.setLanguage(locale)
+            if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                tts.language = Locale.US
+            }
+        }
+
+        private fun speakInternal(text: String, langTag: String) {
+            applyLocale(langTag)
+            val utteranceId = "vocab_${System.currentTimeMillis()}"
+            val result = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+            if (result == TextToSpeech.ERROR) {
+                sendStatus("error", "tts_speak_failed")
+            }
+        }
+
+        @JavascriptInterface
+        fun speak(text: String, langTag: String = "en-US") {
+            val cleaned = text.trim()
+            if (cleaned.isEmpty()) return
+            activity.runOnUiThread {
+                pendingLang = langTag
+                if (!isReady) {
+                    pendingText = cleaned
+                    return@runOnUiThread
+                }
+                speakInternal(cleaned, langTag)
+            }
+        }
+
+        @JavascriptInterface
+        fun stop() {
+            activity.runOnUiThread {
+                tts.stop()
+            }
+        }
+
+        fun shutdown() {
+            tts.stop()
+            tts.shutdown()
+        }
+
+        private fun sendStatus(status: String, error: String?) {
+            val escapedStatus = JSONObject.quote(status)
+            val escapedError = if (error == null) "null" else JSONObject.quote(error)
+            activity.runOnUiThread {
+                webView.evaluateJavascript(
+                    "window.onNativeTtsStatus && window.onNativeTtsStatus($escapedStatus, $escapedError);",
+                    null
+                )
+            }
+        }
     }
 
     class SpeechBridge(
